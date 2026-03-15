@@ -67,21 +67,21 @@ const (
 	MarketEntityNflMarket MarketEntity = "nfl_market"
 )
 
-// MarketOutcomeResult represents the market_outcome_result database enum
-type MarketOutcomeResult string
-
-const (
-	MarketOutcomeResultWin MarketOutcomeResult = "Win"
-	MarketOutcomeResultLoss MarketOutcomeResult = "Loss"
-	MarketOutcomeResultVoid MarketOutcomeResult = "Void"
-)
-
 // MarketSide represents the market_side database enum
 type MarketSide string
 
 const (
 	MarketSideOver MarketSide = "over"
 	MarketSideUnder MarketSide = "under"
+)
+
+// OddsBlazeMarketOutcome represents the odds_blaze_market_outcome_type database enum
+type OddsBlazeMarketOutcome string
+
+const (
+	OddsBlazeMarketOutcomeWin OddsBlazeMarketOutcome = "Win"
+	OddsBlazeMarketOutcomeLoss OddsBlazeMarketOutcome = "Loss"
+	OddsBlazeMarketOutcomeVoid OddsBlazeMarketOutcome = "Void"
 )
 
 // Period represents the period_type database enum

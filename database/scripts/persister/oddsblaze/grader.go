@@ -47,7 +47,7 @@ func PersistMarketOutcome(ctx context.Context, dbStore *store.Store, oddsBlazeID
 		}
 		return dbStore.InsertOddsBlazeMarketOutcome(ctx, &store.OddsBlazeMarketOutcomeForInsert{
 			OddsBlazeID: oddsBlazeID,
-			Result:      dbResult,
+			Outcome:     dbResult,
 		})
 	}
 
@@ -58,7 +58,7 @@ func PersistMarketOutcome(ctx context.Context, dbStore *store.Store, oddsBlazeID
 
 	err = dbStore.InsertOddsBlazeMarketOutcome(ctx, &store.OddsBlazeMarketOutcomeForInsert{
 		OddsBlazeID: oddsBlazeID,
-		Result:      dbResult,
+		Outcome:     dbResult,
 	})
 	if err != nil {
 		return fmt.Errorf("failed to persist market outcome for id %s: %w", oddsBlazeID, err)
