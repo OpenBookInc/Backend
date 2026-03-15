@@ -271,6 +271,12 @@ Every entity has two identifiers:
 
 **Why**: VendorID enables idempotent upserts (`ON CONFLICT (vendor_id) DO UPDATE`). ID is for foreign key relationships in database.
 
+### UUID Representation in Go
+
+All database columns of type `uuid` must be represented using `utils.UUID` (from `github.com/openbook/shared/utils`) in Go structs — not `string`. This applies to struct fields in store, reader, persister, and model packages. The `utils.UUID` type implements `Scan`/`Value` for database compatibility and `MarshalJSON`/`UnmarshalJSON` for serialization.
+
+**Exception**: Vendor IDs (e.g., `sportradar_id`, `odds_blaze_id`) are stored as `varchar` in the database and remain `string` in Go.
+
 ### Alternate Vendor ID Mapping (entity_vendor_ids)
 
 The `entity_vendor_ids` table maps IDs from alternate vendors (e.g., OddsBlaze) to existing entities in the database. This allows looking up entities by vendor-specific identifiers beyond the primary Sportradar vendor ID stored on each entity.
