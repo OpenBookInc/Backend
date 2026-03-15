@@ -67,6 +67,15 @@ const (
 	MarketEntityNflMarket MarketEntity = "nfl_market"
 )
 
+// MarketOutcome represents the market_outcome_type database enum
+type MarketOutcome string
+
+const (
+	MarketOutcomeOver MarketOutcome = "over"
+	MarketOutcomeUnder MarketOutcome = "under"
+	MarketOutcomeVoid MarketOutcome = "void"
+)
+
 // MarketSide represents the market_side database enum
 type MarketSide string
 
