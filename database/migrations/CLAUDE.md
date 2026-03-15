@@ -23,3 +23,10 @@ Only the following `migrate.sh` commands may be run by Claude:
 - `./migrate.sh version` — Show current migration version
 
 **Do NOT run** `./migrate.sh up`, `down`, `redo`, `reset`, or any other commands that modify the database. Those must be run manually by the developer.
+
+## Conventions
+
+- All tables should include `created_at` and `updated_at` columns (`timestamp with time zone DEFAULT now() NOT NULL`).
+- All tables with an `updated_at` column must have a `BEFORE UPDATE` trigger using the shared `set_updated_at()` function (named `trigger_<table_name>_set_updated_at`).
+- All tables should have row-level security enabled (`ALTER TABLE <table> ENABLE ROW LEVEL SECURITY`).
+- Down migrations should drop objects in reverse order of creation.
