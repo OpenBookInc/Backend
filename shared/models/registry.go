@@ -46,6 +46,9 @@ type ModelRegistry struct {
 	games              []Game
 	rosters            []Roster
 	individualStatuses []IndividualStatus
+	slates             []Slate
+	lineups            []Lineup
+	orders             []Order
 
 	// Maps for O(1) lookups by database ID (pointers into slices)
 	leaguesByID            map[int]*League
@@ -56,6 +59,9 @@ type ModelRegistry struct {
 	gamesByID              map[utils.UUID]*Game
 	rostersByTeamID        map[utils.UUID]*Roster
 	individualStatusesByIndividualID map[utils.UUID]*IndividualStatus
+	slatesByID             map[utils.UUID]*Slate
+	lineupsByID            map[utils.UUID]*Lineup
+	ordersByID             map[utils.UUID]*Order
 
 	// Vendor ID maps for cross-referencing entities across vendors
 	vendorToEntityID map[vendorLookupKey]utils.UUID // (entity_type, vendor, vendor_id) → entity_id
@@ -76,6 +82,9 @@ func NewModelRegistry() *ModelRegistry {
 		gamesByID:              make(map[utils.UUID]*Game),
 		rostersByTeamID:        make(map[utils.UUID]*Roster),
 		individualStatusesByIndividualID: make(map[utils.UUID]*IndividualStatus),
+		slatesByID:             make(map[utils.UUID]*Slate),
+		lineupsByID:            make(map[utils.UUID]*Lineup),
+		ordersByID:             make(map[utils.UUID]*Order),
 		vendorToEntityID:       make(map[vendorLookupKey]utils.UUID),
 		entityToVendorID:       make(map[entityVendorKey]string),
 	}
@@ -94,6 +103,9 @@ func (r *ModelRegistry) Clear() {
 	r.games = nil
 	r.rosters = nil
 	r.individualStatuses = nil
+	r.slates = nil
+	r.lineups = nil
+	r.orders = nil
 
 	r.leaguesByID = make(map[int]*League)
 	r.conferencesByID = make(map[int]*Conference)
@@ -103,6 +115,9 @@ func (r *ModelRegistry) Clear() {
 	r.gamesByID = make(map[utils.UUID]*Game)
 	r.rostersByTeamID = make(map[utils.UUID]*Roster)
 	r.individualStatusesByIndividualID = make(map[utils.UUID]*IndividualStatus)
+	r.slatesByID = make(map[utils.UUID]*Slate)
+	r.lineupsByID = make(map[utils.UUID]*Lineup)
+	r.ordersByID = make(map[utils.UUID]*Order)
 	r.vendorToEntityID = make(map[vendorLookupKey]utils.UUID)
 	r.entityToVendorID = make(map[entityVendorKey]string)
 }
@@ -338,6 +353,87 @@ func (r *ModelRegistry) RegisterIndividualStatus(status *IndividualStatus) *Indi
 	r.individualStatuses = append(r.individualStatuses, *status)
 	ptr := &r.individualStatuses[len(r.individualStatuses)-1]
 	r.individualStatusesByIndividualID[status.IndividualID] = ptr
+	return ptr
+}
+
+// =============================================================================
+// Slate
+// =============================================================================
+
+// GetSlate returns a registered Slate by database UUID, or nil if not found.
+func (r *ModelRegistry) GetSlate(id utils.UUID) *Slate {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.slatesByID[id]
+}
+
+// RegisterSlate adds a Slate to the registry and returns a pointer to the registered instance.
+// If a Slate with the same ID already exists, returns the existing pointer.
+func (r *ModelRegistry) RegisterSlate(slate *Slate) *Slate {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	if existing, ok := r.slatesByID[slate.ID]; ok {
+		return existing
+	}
+
+	r.slates = append(r.slates, *slate)
+	ptr := &r.slates[len(r.slates)-1]
+	r.slatesByID[slate.ID] = ptr
+	return ptr
+}
+
+// =============================================================================
+// Lineup
+// =============================================================================
+
+// GetLineup returns a registered Lineup by database UUID, or nil if not found.
+func (r *ModelRegistry) GetLineup(id utils.UUID) *Lineup {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.lineupsByID[id]
+}
+
+// RegisterLineup adds a Lineup to the registry and returns a pointer to the registered instance.
+// If a Lineup with the same ID already exists, returns the existing pointer.
+func (r *ModelRegistry) RegisterLineup(lineup *Lineup) *Lineup {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	if existing, ok := r.lineupsByID[lineup.ID]; ok {
+		return existing
+	}
+
+	r.lineups = append(r.lineups, *lineup)
+	ptr := &r.lineups[len(r.lineups)-1]
+	r.lineupsByID[lineup.ID] = ptr
+	return ptr
+}
+
+// =============================================================================
+// Order
+// =============================================================================
+
+// GetOrder returns a registered Order by database UUID, or nil if not found.
+func (r *ModelRegistry) GetOrder(id utils.UUID) *Order {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.ordersByID[id]
+}
+
+// RegisterOrder adds an Order to the registry and returns a pointer to the registered instance.
+// If an Order with the same ID already exists, returns the existing pointer.
+func (r *ModelRegistry) RegisterOrder(order *Order) *Order {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	if existing, ok := r.ordersByID[order.ID]; ok {
+		return existing
+	}
+
+	r.orders = append(r.orders, *order)
+	ptr := &r.orders[len(r.orders)-1]
+	r.ordersByID[order.ID] = ptr
 	return ptr
 }
 

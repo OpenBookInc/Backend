@@ -93,6 +93,15 @@ const (
 	OddsBlazeMarketOutcomeVoid OddsBlazeMarketOutcome = "Void"
 )
 
+// OrderOutcome represents the order_outcome_type database enum
+type OrderOutcome string
+
+const (
+	OrderOutcomeWin OrderOutcome = "win"
+	OrderOutcomeLoss OrderOutcome = "loss"
+	OrderOutcomeVoid OrderOutcome = "void"
+)
+
 // Period represents the period_type database enum
 type Period string
 
