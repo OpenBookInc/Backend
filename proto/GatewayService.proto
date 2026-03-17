@@ -139,4 +139,5 @@ message OrderPoolSnapshot {
   OpenBook.CommonPackage.UUID slate_id = 1;
   repeated OpenBook.CommonPackage.UUID leg_security_ids = 2;
   repeated LineupBook lineup_books = 3;
+  uint64 total_units = 4;
 }

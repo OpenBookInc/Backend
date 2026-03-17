@@ -1011,6 +1011,8 @@ func (gw *Gateway) handleClientNewOrder(ctx context.Context, clientStream gwpb.G
 		return gw.sendOrderRejection(clientStream, backendClientOrderID, fmt.Sprintf("failed to ensure slate: %v", err))
 	}
 
+	gw.poolTracker.SetSlateTotalUnits(slateAndLineups.Slate.ID, uint64(slateAndLineups.Slate.TotalUnits))
+
 	lineupID, lineupIndex, err := FindLineup(slateAndLineups, legs)
 	if err != nil {
 		log.Printf("Failed to find lineup: %v\n", err)

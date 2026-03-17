@@ -176,6 +176,8 @@ func (gw *Gateway) recoverOrder(order *ActiveExchangeOrder, seq uint64) {
 		LocalEventSequence: seq,
 	}
 
+	gw.poolTracker.SetSlateTotalUnits(order.SlateID, uint64(order.TotalUnits))
+
 	log.Printf("Recovered order: id=%s, slate=%s, lineup=%d, remaining=%d\n",
 		order.OrderID.String(), order.SlateID.String(), order.LineupIndex, order.RemainingQuantity)
 }

@@ -31,14 +31,16 @@ type TrackedOrder struct {
 
 // OrderPoolTracker tracks all active orders grouped by slate for snapshot generation.
 type OrderPoolTracker struct {
-	mu     sync.RWMutex
-	orders map[utils.UUID]*TrackedOrder // keyed by dbRecordID
+	mu             sync.RWMutex
+	orders         map[utils.UUID]*TrackedOrder // keyed by dbRecordID
+	slateTotalUnits map[utils.UUID]uint64        // keyed by slateID
 }
 
 // NewOrderPoolTracker creates a new OrderPoolTracker.
 func NewOrderPoolTracker() *OrderPoolTracker {
 	return &OrderPoolTracker{
-		orders: make(map[utils.UUID]*TrackedOrder),
+		orders:          make(map[utils.UUID]*TrackedOrder),
+		slateTotalUnits: make(map[utils.UUID]uint64),
 	}
 }
 
@@ -58,6 +60,13 @@ func (pt *OrderPoolTracker) AddOrder(order *TrackedOrder) {
 	pt.mu.Lock()
 	defer pt.mu.Unlock()
 	pt.orders[order.DBRecordID] = order
+}
+
+// SetSlateTotalUnits records the total units for a slate.
+func (pt *OrderPoolTracker) SetSlateTotalUnits(slateID utils.UUID, totalUnits uint64) {
+	pt.mu.Lock()
+	defer pt.mu.Unlock()
+	pt.slateTotalUnits[slateID] = totalUnits
 }
 
 // RemoveOrderAndGetSlate removes an order and returns its slate ID for broadcast.
@@ -105,6 +114,7 @@ type slateGroup struct {
 	slateID        utils.UUID
 	legSecurityIDs []utils.UUID // sorted, from the first order's legs
 	numLegs        int
+	totalUnits     uint64
 	orders         []*TrackedOrder
 }
 
@@ -119,8 +129,9 @@ func (pt *OrderPoolTracker) BuildSnapshotsForAllSlates() []*gwpb.OrderPoolSnapsh
 		g, exists := groups[order.SlateID]
 		if !exists {
 			g = &slateGroup{
-				slateID: order.SlateID,
-				numLegs: len(order.Legs),
+				slateID:    order.SlateID,
+				numLegs:    len(order.Legs),
+				totalUnits: pt.slateTotalUnits[order.SlateID],
 			}
 			// Derive sorted leg security IDs from this order's legs
 			ids := make([]utils.UUID, len(order.Legs))
@@ -149,7 +160,8 @@ func (pt *OrderPoolTracker) BuildSnapshotsForSlate(slateID utils.UUID) *gwpb.Ord
 	defer pt.mu.RUnlock()
 
 	g := &slateGroup{
-		slateID: slateID,
+		slateID:    slateID,
+		totalUnits: pt.slateTotalUnits[slateID],
 	}
 
 	for _, order := range pt.orders {
@@ -228,6 +240,7 @@ func buildSnapshot(g *slateGroup) *gwpb.OrderPoolSnapshot {
 		SlateId:        &common.UUID{Upper: g.slateID.Upper(), Lower: g.slateID.Lower()},
 		LegSecurityIds: legIDs,
 		LineupBooks:    lineupBooks,
+		TotalUnits:     g.totalUnits,
 	}
 }
 

@@ -605,6 +605,7 @@ type OrderPoolSnapshot struct {
 	SlateId        *gen.UUID                       `protobuf:"bytes,1,opt,name=slate_id,json=slateId,proto3" json:"slate_id,omitempty"`
 	LegSecurityIds []*gen.UUID                     `protobuf:"bytes,2,rep,name=leg_security_ids,json=legSecurityIds,proto3" json:"leg_security_ids,omitempty"`
 	LineupBooks    []*OrderPoolSnapshot_LineupBook `protobuf:"bytes,3,rep,name=lineup_books,json=lineupBooks,proto3" json:"lineup_books,omitempty"`
+	TotalUnits     uint64                          `protobuf:"varint,4,opt,name=total_units,json=totalUnits,proto3" json:"total_units,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -658,6 +659,13 @@ func (x *OrderPoolSnapshot) GetLineupBooks() []*OrderPoolSnapshot_LineupBook {
 		return x.LineupBooks
 	}
 	return nil
+}
+
+func (x *OrderPoolSnapshot) GetTotalUnits() uint64 {
+	if x != nil {
+		return x.TotalUnits
+	}
+	return 0
 }
 
 type NewOrder_Body struct {
@@ -1403,11 +1411,13 @@ const file_GatewayService_proto_rawDesc = "" +
 	"\border_id\x18\x01 \x01(\v2\x1c.OpenBook.CommonPackage.UUIDR\aorderId\"m\n" +
 	"\x14OrderPoolSyncRequest\x12M\n" +
 	"\x04body\x18\x01 \x01(\v29.OpenBook.GatewayServicePackage.OrderPoolSyncRequest.BodyR\x04body\x1a\x06\n" +
-	"\x04Body\"\xd0\x05\n" +
+	"\x04Body\"\xf1\x05\n" +
 	"\x11OrderPoolSnapshot\x127\n" +
 	"\bslate_id\x18\x01 \x01(\v2\x1c.OpenBook.CommonPackage.UUIDR\aslateId\x12F\n" +
 	"\x10leg_security_ids\x18\x02 \x03(\v2\x1c.OpenBook.CommonPackage.UUIDR\x0elegSecurityIds\x12_\n" +
-	"\flineup_books\x18\x03 \x03(\v2<.OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBookR\vlineupBooks\x1a\xd8\x03\n" +
+	"\flineup_books\x18\x03 \x03(\v2<.OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBookR\vlineupBooks\x12\x1f\n" +
+	"\vtotal_units\x18\x04 \x01(\x04R\n" +
+	"totalUnits\x1a\xd8\x03\n" +
 	"\n" +
 	"LineupBook\x12\x17\n" +
 	"\ais_over\x18\x01 \x03(\bR\x06isOver\x12Z\n" +
