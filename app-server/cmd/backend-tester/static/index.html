@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenBook Backend Tester</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <h1>OpenBook Backend Tester</h1>
+  </header>
+
+  <!-- Tab bar -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="tab-auth">Authentication</button>
+    <button class="tab-btn" data-tab="tab-public">Public Endpoints</button>
+    <button class="tab-btn" data-tab="tab-private">Private Endpoints</button>
+  </nav>
+
+  <div class="container">
+
+    <!-- ================================================================= -->
+    <!-- AUTH TAB                                                          -->
+    <!-- ================================================================= -->
+    <div id="tab-auth" class="tab-content active">
+
+      <!-- Config -->
+      <div class="section">
+        <h2>Server Config</h2>
+        <div class="row">
+          <div>
+            <label>App Server URL</label>
+            <input id="appServerUrl" value="{{.AppServerURL}}">
+          </div>
+          <button class="btn-primary" onclick="fetchConfig()">Fetch Config</button>
+        </div>
+        <pre id="configResult">Click "Fetch Config" to get Supabase info</pre>
+      </div>
+
+      <!-- Auth status -->
+      <div class="section">
+        <h2>Auth Status</h2>
+        <div id="authStatus"></div>
+        <pre id="tokenInfo">No token</pre>
+      </div>
+
+      <!-- Signup -->
+      <div class="section">
+        <h2>Signup</h2>
+        <div class="row">
+          <div>
+            <label>Email</label>
+            <input id="signupEmail" type="email" placeholder="user@example.com">
+          </div>
+          <div>
+            <label>Password</label>
+            <input id="signupPassword" type="password" placeholder="password (min 6 chars)">
+          </div>
+          <button class="btn-primary" onclick="signup()">Sign Up</button>
+        </div>
+        <pre id="signupResult"></pre>
+      </div>
+
+      <!-- Login -->
+      <div class="section">
+        <h2>Login</h2>
+        <div class="row">
+          <div>
+            <label>Email</label>
+            <input id="loginEmail" type="email" placeholder="user@example.com" value="{{.DefaultEmail}}">
+          </div>
+          <div>
+            <label>Password</label>
+            <input id="loginPassword" type="password" placeholder="password" value="{{.DefaultPassword}}">
+          </div>
+          <button class="btn-primary" onclick="login()">Login</button>
+        </div>
+        <pre id="loginResult"></pre>
+      </div>
+
+      <!-- Logout -->
+      <div class="section">
+        <h2>Logout</h2>
+        <button id="logoutBtn" class="btn-danger" onclick="logout()" disabled>Logout</button>
+        <pre id="logoutResult"></pre>
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- PUBLIC ENDPOINTS TAB                                              -->
+    <!-- ================================================================= -->
+    <div id="tab-public" class="tab-content">
+
+      <div class="section">
+        <h2>GET /health</h2>
+        <button class="btn-secondary" onclick="callHealth()">Send</button>
+        <pre id="healthResult"></pre>
+      </div>
+
+      <div class="section">
+        <h2>GET /api/v1/reference-data</h2>
+        <div class="row">
+          <div>
+            <label>League</label>
+            <select id="league">
+              <option value="nba">NBA</option>
+              <option value="nfl">NFL</option>
+            </select>
+          </div>
+          <button class="btn-secondary" onclick="callReferenceData()">Send</button>
+        </div>
+        <pre id="refDataResult"></pre>
+      </div>
+
+      <div class="section">
+        <h2>GET /api/v1/games/{gameId}/markets</h2>
+        <div class="row">
+          <div>
+            <label>Game</label>
+            <select id="gameSelect">
+              <option value="">-- No data (call endpoint first) --</option>
+            </select>
+          </div>
+          <div>
+            <label>Game ID</label>
+            <input id="gameId" placeholder="uuid">
+          </div>
+          <button class="btn-secondary" onclick="callMarkets()">Send</button>
+        </div>
+        <pre id="marketsResult"></pre>
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- PRIVATE ENDPOINTS TAB                                             -->
+    <!-- ================================================================= -->
+    <div id="tab-private" class="tab-content">
+
+      <div class="section">
+        <h2>GET /api/v1/order-history</h2>
+        <button class="btn-secondary" onclick="callOrderHistory()">Send</button>
+        <pre id="orderHistoryResult"></pre>
+      </div>
+
+      <!-- Submit Order -->
+      <div class="section">
+        <h2>POST /api/v1/submit-order</h2>
+        <div class="row">
+          <div>
+            <label>Quantity</label>
+            <input id="orderQuantity" placeholder="e.g. 10">
+          </div>
+          <div>
+            <label>Portion</label>
+            <input id="orderPortion" placeholder="e.g. 100">
+          </div>
+        </div>
+        <div style="margin-top: 8px;">
+          <label>Lineup Legs</label>
+          <div id="legContainer"></div>
+          <button class="btn-secondary" onclick="addLeg()" style="margin-top: 4px;">+ Add Leg</button>
+        </div>
+        <div style="margin-top: 8px;">
+          <button class="btn-primary" onclick="callSubmitOrder()">Submit Order</button>
+        </div>
+        <pre id="submitOrderResult"></pre>
+      </div>
+
+      <!-- WebSocket -->
+      <div class="section">
+        <h2>WebSocket /ws</h2>
+        <div class="row">
+          <button class="btn-primary" id="wsConnectBtn" onclick="wsConnect()">Connect</button>
+          <button class="btn-danger" id="wsDisconnectBtn" onclick="wsDisconnect()" disabled>Disconnect</button>
+          <span id="wsStatus" class="status status-err">Disconnected</span>
+        </div>
+        <div class="row mt">
+          <div>
+            <label>Channel</label>
+            <select id="wsChannel">
+              <option value="order_updates">order_updates</option>
+              <option value="request_for_quote">request_for_quote</option>
+            </select>
+          </div>
+          <button class="btn-secondary" id="wsSubBtn" onclick="wsSubscribe()" disabled>Subscribe</button>
+          <button class="btn-danger" id="wsUnsubBtn" onclick="wsUnsubscribe()" disabled>Unsubscribe</button>
+        </div>
+        <pre id="wsMessages">WebSocket messages will appear here...</pre>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
