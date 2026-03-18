@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	common "matching-clients/src/gen"
-	gwpb "matching-clients/src/gen/gateway"
-	pb "matching-clients/src/gen/matching"
+	common "github.com/openbook/protocols/gen"
+	gwpb "github.com/openbook/protocols/gen/gateway"
+	pb "github.com/openbook/protocols/gen/matching"
 	"github.com/openbook/shared/utils"
 
 	"github.com/jackc/pgx/v5/pgxpool"

@@ -4,8 +4,8 @@ import (
 	"sort"
 	"sync"
 
-	common "matching-clients/src/gen"
-	gwpb "matching-clients/src/gen/gateway"
+	common "github.com/openbook/protocols/gen"
+	gwpb "github.com/openbook/protocols/gen/gateway"
 	"github.com/openbook/shared/utils"
 )
 

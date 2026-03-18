@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	common "matching-clients/src/gen"
-	gwpb "matching-clients/src/gen/gateway"
+	common "github.com/openbook/protocols/gen"
+	gwpb "github.com/openbook/protocols/gen/gateway"
 	tc "matching-clients/src/tester_common"
 	"github.com/openbook/shared/utils"
 
