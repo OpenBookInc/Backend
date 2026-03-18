@@ -36,6 +36,8 @@
         .messages-column h3 { margin-top: 0; border-bottom: 2px solid #007bff; padding-bottom: 10px; font-size: 16px; }
         .messages-column:first-child { border-right: 1px solid #ddd; }
         .message-box { background: #f8f9fa; padding: 10px; margin-bottom: 8px; border-radius: 3px; border: 1px solid #ddd; }
+        .message-box.response-success { border-left: 4px solid #28a745; }
+        .message-box.response-error { border-left: 4px solid #dc3545; background: #fff5f5; }
         pre { white-space: pre-wrap; word-wrap: break-word; margin: 0; font-size: 11px; }
 
         /* Form field toggles */
@@ -96,6 +98,7 @@
                     <div class="message-type-selector">
                         <label><input type="radio" name="messageType" value="NewOrder" checked> New Order</label>
                         <label><input type="radio" name="messageType" value="CancelOrder"> Cancel Order</label>
+                        <label><input type="radio" name="messageType" value="SlateDefinitionRequest"> Slate Definition</label>
                     </div>
 
                     <!-- New Order Fields -->
@@ -150,6 +153,16 @@
                         </div>
                     </div>
 
+                    <!-- Slate Definition Request Fields -->
+                    <div id="slateDefFields" class="form-fields">
+                        <div class="form-group">
+                            <label>Leg Security IDs:</label>
+                            <div id="slateLegsContainer"></div>
+                            <button type="button" id="addSlateLegBtn" class="add-leg-btn">+ Add Leg</button>
+                        </div>
+                        <input type="hidden" name="slateLegSecurityIds" id="slateLegSecurityIdsHidden">
+                    </div>
+
                     <button type="submit">Send Message</button>
                     <div id="statusMessage" style="display: inline;"></div>
                 </form>
@@ -191,6 +204,7 @@
         const responseList = document.getElementById('responseList');
         const newOrderFields = document.getElementById('newOrderFields');
         const cancelOrderFields = document.getElementById('cancelOrderFields');
+        const slateDefFields = document.getElementById('slateDefFields');
         const messageTypeRadios = document.querySelectorAll('input[name="messageType"]');
         const poolsContainer = document.getElementById('poolsContainer');
 
@@ -300,15 +314,87 @@
             });
         }
 
+        // ============ Slate Leg Management ============
+        const slateLegsContainer = document.getElementById('slateLegsContainer');
+        const addSlateLegBtn = document.getElementById('addSlateLegBtn');
+        const slateLegSecurityIdsHidden = document.getElementById('slateLegSecurityIdsHidden');
+
+        let slateLegs = ['', ''];
+
+        function renderSlateLegs() {
+            slateLegsContainer.innerHTML = '';
+            const showDropdown = gatewayLegIDs.length > 0;
+            slateLegs.forEach((legId, index) => {
+                const legItem = document.createElement('div');
+                legItem.className = 'leg-item';
+                let dropdownHtml = '';
+                if (showDropdown) {
+                    dropdownHtml = '<select class="slate-leg-id-select" data-index="' + index + '">' +
+                        '<option value="">-- select --</option>';
+                    gatewayLegIDs.forEach(id => {
+                        const selected = legId === id ? ' selected' : '';
+                        dropdownHtml += '<option value="' + id + '"' + selected + '>' + id + '</option>';
+                    });
+                    dropdownHtml += '</select>';
+                }
+                legItem.innerHTML =
+                    '<label>Leg ID:</label>' +
+                    dropdownHtml +
+                    '<input type="text" class="slate-leg-id-input leg-id-input" value="' + legId + '" placeholder="e.g. 01234567-89ab-cdef-0123-456789abcdef" data-index="' + index + '">' +
+                    '<button type="button" class="remove-slate-leg-btn remove-leg-btn" data-index="' + index + '">&#x2715;</button>';
+                slateLegsContainer.appendChild(legItem);
+            });
+            updateSlateHiddenInputs();
+            attachSlateLegEventListeners();
+        }
+
+        function updateSlateHiddenInputs() {
+            slateLegSecurityIdsHidden.value = slateLegs.join(',');
+        }
+
+        function attachSlateLegEventListeners() {
+            document.querySelectorAll('.slate-leg-id-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    const index = parseInt(this.dataset.index);
+                    slateLegs[index] = this.value;
+                    renderSlateLegs();
+                });
+            });
+            document.querySelectorAll('.slate-leg-id-input').forEach(input => {
+                input.addEventListener('change', function() {
+                    const index = parseInt(this.dataset.index);
+                    slateLegs[index] = this.value.trim();
+                    updateSlateHiddenInputs();
+                });
+            });
+            document.querySelectorAll('.remove-slate-leg-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.dataset.index);
+                    slateLegs.splice(index, 1);
+                    renderSlateLegs();
+                });
+            });
+        }
+
+        addSlateLegBtn.addEventListener('click', function() {
+            slateLegs.push('');
+            renderSlateLegs();
+        });
+
+        renderSlateLegs();
+
         // ============ Form Type Toggle ============
         messageTypeRadios.forEach(radio => {
             radio.addEventListener('change', function() {
                 newOrderFields.classList.remove('active');
                 cancelOrderFields.classList.remove('active');
+                slateDefFields.classList.remove('active');
                 if (this.value === 'NewOrder') {
                     newOrderFields.classList.add('active');
                 } else if (this.value === 'CancelOrder') {
                     cancelOrderFields.classList.add('active');
+                } else if (this.value === 'SlateDefinitionRequest') {
+                    slateDefFields.classList.add('active');
                 }
             });
         });
@@ -585,9 +671,17 @@
                 const responses = await respResponse.json();
 
                 if (responses && responses.length > 0) {
-                    responseList.innerHTML = responses.slice().reverse().map(r =>
-                        '<div class="message-box"><pre>' + r + '</pre></div>'
-                    ).join('');
+                    responseList.innerHTML = responses.slice().reverse().map(r => {
+                        let cssClass = 'message-box';
+                        try {
+                            const parsed = JSON.parse(r);
+                            const event = parsed.newOrderAcknowledgement || parsed.cancelOrderAcknowledgement || parsed.slateDefinition;
+                            if (event && event.fallibleBase) {
+                                cssClass += event.fallibleBase.success ? ' response-success' : ' response-error';
+                            }
+                        } catch (e) {}
+                        return '<div class="' + cssClass + '"><pre>' + r + '</pre></div>';
+                    }).join('');
                 } else {
                     responseList.innerHTML = '<p class="empty-pools">No responses yet.</p>';
                 }

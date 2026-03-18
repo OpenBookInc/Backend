@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	_ "embed"
 	"encoding/json"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 	"net"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -441,6 +443,38 @@ func (wc *WebClient) sendGatewayOrder(w http.ResponseWriter, r *http.Request, me
 				CancelOrder: &gwpb.CancelOrder{
 					Body: &gwpb.CancelOrder_Body{
 						OrderId: &common.UUID{Upper: orderUUID.Upper(), Lower: orderUUID.Lower()},
+					},
+				},
+			},
+		}
+
+	case "SlateDefinitionRequest":
+		var requestIDBytes [16]byte
+		if _, err := rand.Read(requestIDBytes[:]); err != nil {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusInternalServerError)
+			w.Write([]byte(`{"status": "error", "message": "Failed to generate request ID"}`))
+			return
+		}
+		requestID := utils.UUID(requestIDBytes)
+
+		var legUUIDs []*common.UUID
+		for _, idStr := range strings.Split(r.FormValue("slateLegSecurityIds"), ",") {
+			idStr = strings.TrimSpace(idStr)
+			if idStr == "" {
+				continue
+			}
+			if parsed, err := utils.ParseUUID(idStr); err == nil {
+				legUUIDs = append(legUUIDs, &common.UUID{Upper: parsed.Upper(), Lower: parsed.Lower()})
+			}
+		}
+
+		backendMsg = &gwpb.BackendMessage{
+			Msg: &gwpb.BackendMessage_SlateDefinitionRequest{
+				SlateDefinitionRequest: &gwpb.SlateDefinitionRequest{
+					Body: &gwpb.SlateDefinitionRequest_Body{
+						RequestId:      &common.UUID{Upper: requestID.Upper(), Lower: requestID.Lower()},
+						LegSecurityIds: legUUIDs,
 					},
 				},
 			},
