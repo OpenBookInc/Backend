@@ -7,9 +7,9 @@
 package proto
 
 import (
+	gen "github.com/openbook/protocols/gen"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	gen "matching-clients/src/gen"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"

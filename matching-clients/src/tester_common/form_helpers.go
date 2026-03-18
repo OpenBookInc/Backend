@@ -3,7 +3,7 @@ package tester_common
 import (
 	"strconv"
 
-	common "matching-clients/src/gen"
+	common "github.com/openbook/protocols/gen"
 	"github.com/openbook/shared/utils"
 )
 
