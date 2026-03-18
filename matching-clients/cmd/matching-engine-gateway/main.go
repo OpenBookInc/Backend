@@ -969,10 +969,84 @@ func (gw *Gateway) handleClientMessage(clientStream gwpb.GatewayServerService_Cr
 		return gw.handleClientCancelOrder(ctx, clientStream, m.CancelOrder)
 	case *gwpb.BackendMessage_OrderPoolSyncRequest:
 		return gw.handleOrderPoolSyncRequest(clientStream)
+	case *gwpb.BackendMessage_SlateDefinitionRequest:
+		return gw.handleSlateDefinitionRequest(ctx, clientStream, m.SlateDefinitionRequest)
 	default:
 		log.Printf("Unknown message type from client\n")
 		return nil
 	}
+}
+
+// handleSlateDefinitionRequest processes a slate definition request from a client.
+// It ensures the slate and lineups exist in the DB and sends the definition back
+// directly to the requesting client stream.
+func (gw *Gateway) handleSlateDefinitionRequest(ctx context.Context, clientStream gwpb.GatewayServerService_CreateTradeStreamServer, req *gwpb.SlateDefinitionRequest) error {
+	if req.Body == nil {
+		return errors.New("slate definition request body is nil")
+	}
+
+	marketIDs := make([]utils.UUID, len(req.Body.LegSecurityIds))
+	for i, id := range req.Body.LegSecurityIds {
+		marketIDs[i] = utils.UUIDFromUint64(id.GetUpper(), id.GetLower())
+	}
+
+	slateAndLineups, err := gw.EnsureSlateAndLineups(ctx, marketIDs, TotalUnits)
+	if err != nil {
+		log.Printf("ERROR: Failed to ensure slate: %v\n", err)
+		return clientStream.Send(&gwpb.GatewayMessage{
+			SequencedMessageBase: &common.SequencedMessageBase{
+				SequenceNumber: gw.getNextGatewaySequenceNumber(),
+			},
+			Event: &gwpb.GatewayMessage_SlateDefinition{
+				SlateDefinition: &gwpb.SlateDefinition{
+					FallibleBase: &common.FallibleBase{
+						Success:          false,
+						ErrorDescription: fmt.Sprintf("failed to ensure slate: %v", err),
+					},
+					Body: &gwpb.SlateDefinition_Body{
+						RequestId: req.Body.RequestId,
+					},
+				},
+			},
+		})
+	}
+
+	lineups := make([]*gwpb.SlateDefinition_Lineup, len(slateAndLineups.Lineups))
+	for i, lu := range slateAndLineups.Lineups {
+		isOver := make([]bool, len(lu.Legs))
+		for j, leg := range lu.Legs {
+			isOver[j] = leg.Side == gen.MarketSideOver
+		}
+		lineups[i] = &gwpb.SlateDefinition_Lineup{
+			LineupId: uuidToProto(lu.ID),
+			IsOver:   isOver,
+		}
+	}
+
+	legSecurityIDProtos := make([]*common.UUID, len(marketIDs))
+	for i, id := range marketIDs {
+		legSecurityIDProtos[i] = uuidToProto(id)
+	}
+
+	log.Printf("Sending slate definition: slateId=%s, lineups=%d\n", slateAndLineups.Slate.ID.String(), len(lineups))
+
+	return clientStream.Send(&gwpb.GatewayMessage{
+		SequencedMessageBase: &common.SequencedMessageBase{
+			SequenceNumber: gw.getNextGatewaySequenceNumber(),
+		},
+		Event: &gwpb.GatewayMessage_SlateDefinition{
+			SlateDefinition: &gwpb.SlateDefinition{
+				FallibleBase: &common.FallibleBase{Success: true},
+				Body: &gwpb.SlateDefinition_Body{
+					RequestId:      req.Body.RequestId,
+					SlateId:        uuidToProto(slateAndLineups.Slate.ID),
+					LegSecurityIds: legSecurityIDProtos,
+					TotalUnits:     uint64(slateAndLineups.Slate.TotalUnits),
+					Lineups:        lineups,
+				},
+			},
+		},
+	})
 }
 
 // handleClientNewOrder processes a new order from a client, creates a DB record,
