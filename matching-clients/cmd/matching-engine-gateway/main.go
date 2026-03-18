@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	common "github.com/openbook/protocols/gen"
@@ -95,6 +96,9 @@ type Gateway struct {
 	// Sequence number for messages to downstream clients
 	gatewaySeqNumber uint64
 	gatewaySeqMu     sync.Mutex
+
+	// Limit to one connected client at a time
+	clientConnected atomic.Bool
 
 	// gRPC server for incoming connections
 	grpcServer *grpc.Server
@@ -931,6 +935,11 @@ func (gw *Gateway) removeConfirmedOrder(engineOrderID uint64, dbRecordID utils.U
 // CreateTradeStream implements the GatewayServerServiceServer interface.
 // This handles incoming client connections using the gateway proto.
 func (gw *Gateway) CreateTradeStream(stream gwpb.GatewayServerService_CreateTradeStreamServer) error {
+	if !gw.clientConnected.CompareAndSwap(false, true) {
+		return fmt.Errorf("a client is already connected")
+	}
+	defer gw.clientConnected.Store(false)
+
 	connID := gw.registerClientStream(stream)
 	defer gw.unregisterClientStream(connID)
 
