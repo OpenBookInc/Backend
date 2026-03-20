@@ -45,7 +45,7 @@
         .form-fields { display: none; }
         .form-fields.active { display: block; }
 
-        /* Entry Pools styles */
+        /* Order Pools styles */
         .section-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #007bff; }
         .pool-card { background: white; border-radius: 8px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .pool-header { font-size: 14px; font-weight: bold; margin-bottom: 4px; color: #333; }
@@ -177,11 +177,11 @@
             </div>
         </div>
 
-        <!-- Right Panel: Entry Pools -->
+        <!-- Right Panel: Order Pools -->
         <div class="right-panel">
-            <div class="section-title">Entry Pools</div>
+            <div class="section-title">Order Pools</div>
             <div id="poolsContainer">
-                <p class="empty-pools">No pools yet. Submit orders to create entry pools.</p>
+                <p class="empty-pools">No pools yet. Submit orders to create order pools.</p>
             </div>
         </div>
     </div>
@@ -347,7 +347,7 @@
             }
         });
 
-        // ============ Entry Pools ============
+        // ============ Order Pools ============
         const colors = [
             '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8',
             '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B88B', '#AAB7B8',
@@ -379,7 +379,7 @@
             lastPoolsJson = currentJson;
 
             if (!pools || pools.length === 0) {
-                poolsContainer.innerHTML = '<p class="empty-pools">No pools yet. Submit orders to create entry pools.</p>';
+                poolsContainer.innerHTML = '<p class="empty-pools">No pools yet. Submit orders to create order pools.</p>';
                 return;
             }
 
