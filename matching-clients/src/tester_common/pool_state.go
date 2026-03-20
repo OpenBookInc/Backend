@@ -29,7 +29,7 @@ type LineupState struct {
 	Orders map[string]*OrderState // map[order_id]OrderState
 }
 
-// PoolState represents a single entry pool
+// PoolState represents a single order pool
 type PoolState struct {
 	LegSecurityIDs []utils.UUID            // Sorted leg security IDs (pool key) - legs mode
 	SlateID        string                  // Slate ID string - slate mode
@@ -39,7 +39,7 @@ type PoolState struct {
 	TotalUnits     uint64                  // Total units - slate mode (from DefinePool)
 }
 
-// PoolTracker manages all entry pools
+// PoolTracker manages all order pools
 type PoolTracker struct {
 	mu    sync.RWMutex
 	pools map[string]*PoolState // map[pool_key_string]PoolState
