@@ -38,6 +38,7 @@ message GatewayMessage {
     OrderPoolSnapshot order_pool_snapshot = 5;
     OrderElimination elimination = 6;
     SlateDefinition slate_definition = 7;
+    OrderPoolSyncResponse order_pool_sync_response = 8;
   }
 }
 
@@ -119,6 +120,10 @@ message OrderPoolSyncRequest {
   message Body {}
 
   Body body = 1;
+}
+
+message OrderPoolSyncResponse {
+  uint64 number_of_snapshots = 1;
 }
 
 message SlateDefinitionRequest {

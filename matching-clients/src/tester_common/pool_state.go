@@ -325,33 +325,31 @@ func GetOrdersDisplay(lineup *LineupState) []OrderDisplayData {
 	return orders
 }
 
-// ReplacePoolFromSnapshot replaces all pool state from an OrderPoolSnapshot.
-// Each snapshot represents the complete current state, so all existing pools are
-// cleared first. Since snapshots contain anonymous aggregate data (no order IDs),
-// synthetic IDs are used.
+// ReplacePoolFromSnapshot replaces the pool state for a single slate from an
+// OrderPoolSnapshot. Only the pool keyed by slateID is replaced; other pools
+// are left untouched.
 func (pt *PoolTracker) ReplacePoolFromSnapshot(
+	slateID string,
+	totalUnits uint64,
 	legSecurityIDs []utils.UUID,
 	lineupBooks []LineupBookSnapshot,
 ) {
 	pt.mu.Lock()
 	defer pt.mu.Unlock()
 
-	// Clear all existing pools since each snapshot represents the full state
-	for key := range pt.pools {
-		delete(pt.pools, key)
-	}
-
 	sortedIDs := make([]utils.UUID, len(legSecurityIDs))
 	copy(sortedIDs, legSecurityIDs)
 	sort.Slice(sortedIDs, func(i, j int) bool {
 		return CompareUUIDs(sortedIDs[i], sortedIDs[j]) < 0
 	})
-	poolKey := PoolKeyToString(sortedIDs)
 
 	pool := &PoolState{
+		SlateID:        slateID,
 		LegSecurityIDs: sortedIDs,
 		Lineups:        make(map[uint64]*LineupState),
 		NumLegs:        len(legSecurityIDs),
+		NumLineups:     uint64(len(lineupBooks)),
+		TotalUnits:     totalUnits,
 	}
 
 	for lineupIdx, book := range lineupBooks {
@@ -382,7 +380,7 @@ func (pt *PoolTracker) ReplacePoolFromSnapshot(
 		pool.Lineups[uint64(lineupIdx)] = lineup
 	}
 
-	pt.pools[poolKey] = pool
+	pt.pools[slateID] = pool
 }
 
 // LineupBookSnapshot represents a lineup from an OrderPoolSnapshot

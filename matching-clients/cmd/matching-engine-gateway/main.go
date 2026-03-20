@@ -1266,11 +1266,28 @@ func (gw *Gateway) unregisterClientStream(connID uint64) {
 	delete(gw.allClientStreams, connID)
 }
 
-// handleOrderPoolSyncRequest sends all current pool snapshots to the requesting client.
+// handleOrderPoolSyncRequest sends an OrderPoolSyncResponse (with the count)
+// followed by all current pool snapshots to the requesting client.
 func (gw *Gateway) handleOrderPoolSyncRequest(clientStream gwpb.GatewayServerService_CreateTradeStreamServer) error {
 	log.Println("Received OrderPoolSyncRequest from client")
 
 	snapshots := gw.poolTracker.BuildSnapshotsForAllSlates()
+
+	// Send the sync response first so the client knows how many snapshots to expect.
+	syncResp := &gwpb.GatewayMessage{
+		SequencedMessageBase: &common.SequencedMessageBase{
+			SequenceNumber: gw.getNextGatewaySequenceNumber(),
+		},
+		Event: &gwpb.GatewayMessage_OrderPoolSyncResponse{
+			OrderPoolSyncResponse: &gwpb.OrderPoolSyncResponse{
+				NumberOfSnapshots: uint64(len(snapshots)),
+			},
+		},
+	}
+	if err := clientStream.Send(syncResp); err != nil {
+		return fmt.Errorf("failed to send order pool sync response: %w", err)
+	}
+
 	for _, snapshot := range snapshots {
 		msg := &gwpb.GatewayMessage{
 			SequencedMessageBase: &common.SequencedMessageBase{
