@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openbook/population-scripts/client/oddsblaze"
+	"github.com/openbook/shared/clients/oddsblaze"
 	"github.com/openbook/population-scripts/cmd/common"
 	"github.com/openbook/population-scripts/config"
 	fetcher_oddsblaze "github.com/openbook/population-scripts/fetcher/oddsblaze"

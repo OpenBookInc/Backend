@@ -3,7 +3,7 @@ module github.com/openbook/population-scripts
 go 1.25.4
 
 require (
-	github.com/go-resty/resty/v2 v2.11.0
+	github.com/go-resty/resty/v2 v2.17.2
 	github.com/jackc/pgx/v5 v5.7.6
 	github.com/openbook/shared v0.0.0
 	github.com/shopspring/decimal v1.4.0

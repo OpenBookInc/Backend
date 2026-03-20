@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/openbook/population-scripts/client/oddsblaze"
+	"github.com/openbook/shared/clients/oddsblaze"
 )
 
 // GraderResponse is the response from the OddsBlaze grader endpoint

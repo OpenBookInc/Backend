@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/openbook/population-scripts/client/oddsblaze"
+	"github.com/openbook/shared/clients/oddsblaze"
 )
 
 // OddsResponse is the top-level response from the OddsBlaze odds endpoint
