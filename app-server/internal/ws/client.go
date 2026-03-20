@@ -81,7 +81,7 @@ func (c *Client) ReadPump() {
 		default:
 			log.Printf("ws: unknown action %q from user %s", msg.Action, c.userID)
 			c.sendServerMessage(ChannelSystem, MessageTypeError, ErrorData{
-				Error: "unknown action: " + string(msg.Action),
+				ErrorDescription: "unknown action: " + string(msg.Action),
 			})
 		}
 	}
@@ -91,12 +91,15 @@ func (c *Client) handleSubscribe(channel Channel) {
 	if !isValidClientChannel(channel) {
 		log.Printf("ws: user %s tried to subscribe to invalid channel %q", c.userID, channel)
 		c.sendServerMessage(ChannelSystem, MessageTypeError, ErrorData{
-			Error: "invalid channel: " + string(channel),
+			ErrorDescription: "invalid channel: " + string(channel),
 		})
 		return
 	}
 	if c.subs[channel] {
-		log.Printf("ws: dropped duplicate subscribe to %s from user %s", channel, c.userID)
+		log.Printf("ws: duplicate subscribe to %s from user %s", channel, c.userID)
+		c.sendServerMessage(ChannelSystem, MessageTypeError, ErrorData{
+			ErrorDescription: "already subscribed to channel " + string(channel),
+		})
 		return
 	}
 	c.subs[channel] = true
@@ -107,7 +110,7 @@ func (c *Client) handleSubscribe(channel Channel) {
 func (c *Client) handleUnsubscribe(channel Channel) {
 	if !isValidClientChannel(channel) {
 		c.sendServerMessage(ChannelSystem, MessageTypeError, ErrorData{
-			Error: "invalid channel: " + string(channel),
+			ErrorDescription: "invalid channel: " + string(channel),
 		})
 		return
 	}

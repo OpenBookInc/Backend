@@ -45,6 +45,12 @@ type GRPCGatewayClient struct {
 	// Key: orderID string → Value: utils.UUID (userID)
 	activeOrders sync.Map
 
+	// syncDone is signaled when the order pool sync completes.
+	// Non-nil only during an active SyncActiveOrders call.
+	syncDone      chan struct{}
+	syncRemaining int64 // snapshots still expected; accessed atomically via syncMu
+	syncMu        sync.Mutex
+
 	ctx    context.Context
 	cancel context.CancelFunc
 }
@@ -169,6 +175,39 @@ func (c *GRPCGatewayClient) EnsureSlate(ctx context.Context, marketIDs []utils.U
 	}
 }
 
+// SyncActiveOrders sends an OrderPoolSyncRequest and blocks until the gateway
+// has sent all current pool snapshots. Each order in the snapshots is registered
+// in activeOrders so that subsequent fills/eliminations can be routed to the
+// correct user. This must be called before the HTTP server starts accepting
+// traffic.
+func (c *GRPCGatewayClient) SyncActiveOrders(ctx context.Context) error {
+	c.syncMu.Lock()
+	c.syncDone = make(chan struct{})
+	c.syncRemaining = -1 // indicates waiting for OrderPoolSyncResponse
+	c.syncMu.Unlock()
+
+	msg := &gwpb.BackendMessage{
+		Msg: &gwpb.BackendMessage_OrderPoolSyncRequest{
+			OrderPoolSyncRequest: &gwpb.OrderPoolSyncRequest{
+				Body: &gwpb.OrderPoolSyncRequest_Body{},
+			},
+		},
+	}
+
+	select {
+	case c.sendChan <- msg:
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+
+	select {
+	case <-c.syncDone:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
 func (c *GRPCGatewayClient) enqueue(msg *gwpb.BackendMessage) {
 	select {
 	case c.sendChan <- msg:
@@ -219,13 +258,47 @@ func (c *GRPCGatewayClient) dispatch(msg *gwpb.GatewayMessage) {
 	case *gwpb.GatewayMessage_Elimination:
 		c.dispatchElimination(msg, ev.Elimination)
 
+	case *gwpb.GatewayMessage_OrderPoolSyncResponse:
+		resp := ev.OrderPoolSyncResponse
+		if resp == nil {
+			return
+		}
+		c.syncMu.Lock()
+		if resp.NumberOfSnapshots == 0 && c.syncDone != nil {
+			// No snapshots to receive — sync is immediately complete.
+			close(c.syncDone)
+			c.syncDone = nil
+		} else {
+			c.syncRemaining = int64(resp.NumberOfSnapshots)
+		}
+		c.syncMu.Unlock()
+		log.Printf("grpc-gateway: order pool sync response (numberOfSnapshots=%d)", resp.NumberOfSnapshots)
+
 	case *gwpb.GatewayMessage_OrderPoolSnapshot:
 		snap := ev.OrderPoolSnapshot
 		if snap == nil || snap.SlateId == nil {
 			return
 		}
+
+		// Extract active order→user mappings from the snapshot.
+		c.extractActiveOrdersFromSnapshot(snap)
+
 		log.Printf("grpc-gateway: order pool snapshot (slateId=%s, lineupBooks=%d)",
 			uuidFromCommonProto(snap.SlateId), len(snap.LineupBooks))
+
+		// If this snapshot is part of a startup sync, track progress.
+		c.syncMu.Lock()
+		if c.syncRemaining > 0 {
+			c.syncRemaining--
+			if c.syncRemaining == 0 && c.syncDone != nil {
+				close(c.syncDone)
+				c.syncDone = nil
+			}
+			c.syncMu.Unlock()
+			return // Don't broadcast sync snapshots — they are for internal state only.
+		}
+		c.syncMu.Unlock()
+
 		c.onBroadcast(msg)
 
 	case *gwpb.GatewayMessage_SlateDefinition:
@@ -244,6 +317,21 @@ func (c *GRPCGatewayClient) dispatch(msg *gwpb.GatewayMessage) {
 
 	default:
 		log.Printf("grpc-gateway: unhandled message type")
+	}
+}
+
+// extractActiveOrdersFromSnapshot walks every order in the snapshot and
+// registers it in activeOrders (orderID → userID) so that subsequent
+// fills, eliminations, and cancel acks can be routed to the correct user.
+func (c *GRPCGatewayClient) extractActiveOrdersFromSnapshot(snap *gwpb.OrderPoolSnapshot) {
+	for _, lb := range snap.LineupBooks {
+		for _, lv := range lb.Levels {
+			for _, o := range lv.Orders {
+				orderID := uuidFromCommonProto(o.OrderId)
+				userID := uuidFromCommonProto(o.UserId)
+				c.activeOrders.Store(orderID.String(), userID)
+			}
+		}
 	}
 }
 
@@ -298,7 +386,8 @@ func (c *GRPCGatewayClient) dispatchMatch(msg *gwpb.GatewayMessage, match *gwpb.
 		return
 	}
 
-	// Collect unique userIDs involved in this match, update active orders.
+	// Group fill events by user, update active orders.
+	userFills := make(map[string]*gwpb.Match_Body)
 	userIDs := make(map[string]utils.UUID)
 	for _, fe := range match.Body.FillEvents {
 		orderID := uuidFromCommonProto(fe.OrderId)
@@ -309,7 +398,15 @@ func (c *GRPCGatewayClient) dispatchMatch(msg *gwpb.GatewayMessage, match *gwpb.
 			continue
 		}
 		uid := v.(utils.UUID)
-		userIDs[uid.String()] = uid
+		key := uid.String()
+		userIDs[key] = uid
+
+		if userFills[key] == nil {
+			userFills[key] = &gwpb.Match_Body{
+				MatchedQuantity: match.Body.MatchedQuantity,
+			}
+		}
+		userFills[key].FillEvents = append(userFills[key].FillEvents, fe)
 
 		if fe.IsComplete {
 			c.activeOrders.Delete(orderID.String())
@@ -319,9 +416,16 @@ func (c *GRPCGatewayClient) dispatchMatch(msg *gwpb.GatewayMessage, match *gwpb.
 			orderID, uid, match.Body.MatchedQuantity, fe.MatchedPortion, fe.IsComplete)
 	}
 
-	// Send the full match message to each affected user.
-	for _, userID := range userIDs {
-		c.onEvent(userID, msg)
+	// Send each user only their own fill events.
+	for key, userID := range userIDs {
+		perUserMsg := &gwpb.GatewayMessage{
+			Event: &gwpb.GatewayMessage_Match{
+				Match: &gwpb.Match{
+					Body: userFills[key],
+				},
+			},
+		}
+		c.onEvent(userID, perUserMsg)
 	}
 }
 

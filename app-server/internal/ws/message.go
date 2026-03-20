@@ -71,7 +71,7 @@ type SubscriptionData struct {
 
 // ErrorData is sent on the "system" channel when a client request is invalid.
 type ErrorData struct {
-	Error string `json:"error"`
+	ErrorDescription string `json:"error_description"`
 }
 
 // RFQLineupLeg represents a single leg in a request-for-quote.
@@ -149,12 +149,11 @@ type FillData struct {
 // order_pool_snapshot data payloads
 // ---------------------------------------------------------------------------
 
-// OrderPoolSnapshotOrder represents a single order at a price level.
+// OrderPoolSnapshotOrder represents a single order at a price level in a WS message.
+// Intentionally omits order_id and user_id — those are internal fields not exposed to clients.
 type OrderPoolSnapshotOrder struct {
-	QuantityRemaining uint64     `json:"quantity_remaining"`
-	OrderID           utils.UUID `json:"order_id"`
-	ClientOrderID     uint64     `json:"client_order_id"`
-	UserID            utils.UUID `json:"user_id"`
+	QuantityRemaining uint64 `json:"quantity_remaining"`
+	ClientOrderID     uint64 `json:"client_order_id"`
 }
 
 // OrderPoolSnapshotLevel represents a single price level within a lineup book.

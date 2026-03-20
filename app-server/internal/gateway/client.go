@@ -54,4 +54,5 @@ type Client interface {
 	SubmitOrder(req NewOrderRequest)
 	CancelOrder(req CancelOrderRequest)
 	EnsureSlate(ctx context.Context, marketIDs []utils.UUID) (SlateDefinition, error)
+	SyncActiveOrders(ctx context.Context) error
 }

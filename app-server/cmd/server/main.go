@@ -189,9 +189,7 @@ func main() {
 					for k, o := range lv.Orders {
 						orders[k] = ws.OrderPoolSnapshotOrder{
 							QuantityRemaining: o.QuantityRemaining,
-							OrderID:           uuidFromProto(o.OrderId),
 							ClientOrderID:     o.ClientOrderId,
-							UserID:            uuidFromProto(o.UserId),
 						}
 					}
 					levels[j] = ws.OrderPoolSnapshotLevel{
@@ -231,6 +229,15 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to connect to gateway: %v", err)
 	}
+
+	// Sync active orders from the gateway before accepting traffic.
+	// This populates the order→user mapping so that fills, eliminations, and
+	// cancel acks for pre-existing orders are routed correctly.
+	log.Println("syncing active orders from gateway...")
+	if err := gw.SyncActiveOrders(ctx); err != nil {
+		log.Fatalf("failed to sync active orders: %v", err)
+	}
+	log.Println("active order sync complete")
 
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
