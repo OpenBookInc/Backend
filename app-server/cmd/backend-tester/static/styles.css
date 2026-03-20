@@ -1,0 +1,75 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #1a1a2e; color: #e0e0e0; }
+
+/* Layout */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.container { max-width: 960px; margin: 0 auto; padding: 20px; width: 100%; }
+
+/* Header */
+header { background: #16213e; border-bottom: 2px solid #e94560; padding: 12px 20px; }
+header h1 { color: #e94560; font-size: 20px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; background: #16213e; border-bottom: 1px solid #0f3460; padding: 0 20px; }
+.tab-btn {
+  padding: 10px 20px; border: none; background: transparent; color: #a0a0b0;
+  cursor: pointer; font-size: 14px; border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.tab-btn:hover { color: #e0e0e0; }
+.tab-btn.active { color: #e94560; border-bottom-color: #e94560; }
+
+/* Tab content */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Sections */
+.section {
+  background: #16213e; border-radius: 8px; padding: 16px;
+  margin-bottom: 16px;
+}
+.section h2 {
+  margin: 0 0 12px; color: #0f3460; background: #e94560;
+  padding: 6px 12px; border-radius: 4px; font-size: 14px;
+}
+
+/* Forms */
+label { display: block; font-size: 13px; margin-bottom: 4px; color: #a0a0b0; }
+input, select {
+  width: 100%; padding: 8px; border: 1px solid #0f3460; border-radius: 4px;
+  background: #1a1a2e; color: #e0e0e0; margin-bottom: 8px; font-size: 14px;
+}
+input[type="checkbox"] {
+  width: 18px; height: 18px; margin: 0; cursor: pointer;
+}
+button {
+  padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;
+  font-size: 14px; margin-right: 8px; margin-bottom: 8px;
+}
+.btn-primary { background: #e94560; color: white; }
+.btn-secondary { background: #0f3460; color: white; }
+.btn-danger { background: #c0392b; color: white; }
+button:hover { opacity: 0.85; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Output */
+pre {
+  background: #0d1117; padding: 12px; border-radius: 4px; overflow-x: auto;
+  font-size: 13px; max-height: 400px; overflow-y: auto;
+  white-space: pre-wrap; word-break: break-word; margin-top: 8px;
+}
+
+/* Utility */
+.row { display: flex; gap: 8px; align-items: end; }
+.row > * { flex: 1; }
+.row > button { flex: 0 0 auto; margin-bottom: 8px; }
+.status {
+  font-size: 13px; padding: 4px 8px; border-radius: 4px;
+  display: inline-block; margin-bottom: 8px;
+}
+.status-ok { background: #27ae60; color: white; }
+.status-err { background: #c0392b; color: white; }
+.status-pending { background: #f39c12; color: white; }
+.status-info { background: #0f3460; color: white; }
+.mt { margin-top: 12px; }
+#wsMessages { min-height: 100px; }
