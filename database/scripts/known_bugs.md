@@ -14,6 +14,27 @@ When a pool has 40 total_units and 2 legs (4 lineups), placing 3 resting orders 
 
 **Resolution:** Add a unit test in `matching_server/src/entry_pool.rs` reproducing this exact scenario and fix the matching logic.
 
+### Missing lineup validation in backend (reported 2026-03-19)
+
+The backend currently accepts invalid lineups that should be rejected. Validation should be added in the gateway or app-server (not the database) since this is business logic. This validation should apply both to the order submission flow and to the slates endpoint, so that slates with invalid data are never created in the database in the first place. Three cases need to be blocked:
+
+1. **Orders for slates with fewer than 2 legs.** A slate must have at least 2 legs to be valid.
+2. **Orders containing 2+ markets from the same player and/or player stat type.** For example, a lineup should not include two passing props for the same quarterback. Check PrizePicks for reference on what restrictions they enforce around duplicate player/stat-type combinations.
+3. **Orders where all markets are from the same team.** Lineups should require some diversity across teams.
+
+**Resolution:** Add `shouldExclude()`-style validation logic in the gateway or app-server to reject these lineups before they reach the matching engine. The same validation should also be enforced in the slates endpoint to prevent invalid slates from being persisted to the database. Consult AI for the best placement of this business logic within the existing architecture.
+
+### No alerting for critical backend logic errors (reported 2026-03-19)
+
+The backend server logs critical logic errors (e.g., unhandled gRPC message types, unhandled gateway event types) to stdout only. There is no alerting or notification system in place, so these errors go unnoticed until someone manually checks the logs. This was discovered when `OrderPoolSnapshot` messages were silently dropped with a log line `"grpc-gateway: unhandled message type"` that went undetected.
+
+**What's needed:**
+1. Structured logging with severity levels (ERROR vs INFO) so critical logic errors are distinguishable from normal operation logs.
+2. An alerting/monitoring integration that notifies the team when critical errors occur. Investigate whether Supabase has built-in log monitoring or if an external tool (e.g., Sentry, Datadog, PagerDuty) is needed.
+3. A sweep of all `log.Printf` calls in the app-server to categorize which are informational vs. critical errors that should trigger alerts.
+
+**Resolution:** Set up structured logging with severity levels and integrate with a monitoring/alerting service. Ensure that unhandled message types, unknown orders, and similar logic errors trigger immediate notifications.
+
 ## Resolved Investigations
 
 ### "Postponed" games in game_statuses (investigated 2026-02-28)
