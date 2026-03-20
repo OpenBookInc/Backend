@@ -88,6 +88,12 @@ func NewWebClient(cfg *tc.Config) *WebClient {
 // NOTE: This method assumes wc.mu is already locked by the caller
 func (wc *WebClient) processGatewayMessage(resp *gwpb.GatewayMessage) {
 	switch event := resp.Event.(type) {
+	case *gwpb.GatewayMessage_OrderPoolSyncResponse:
+		syncResp := event.OrderPoolSyncResponse
+		if syncResp != nil {
+			log.Printf("Received OrderPoolSyncResponse: numberOfSnapshots=%d", syncResp.NumberOfSnapshots)
+		}
+
 	case *gwpb.GatewayMessage_OrderPoolSnapshot:
 		snapshot := event.OrderPoolSnapshot
 		if snapshot != nil {
@@ -124,7 +130,11 @@ func (wc *WebClient) processGatewayMessage(resp *gwpb.GatewayMessage) {
 				lineupBooks = append(lineupBooks, lb)
 			}
 
-			wc.poolTracker.ReplacePoolFromSnapshot(legSecurityIDs, lineupBooks)
+			slateID := ""
+			if sid := snapshot.GetSlateId(); sid != nil {
+				slateID = utils.UUIDFromUint64(sid.GetUpper(), sid.GetLower()).String()
+			}
+			wc.poolTracker.ReplacePoolFromSnapshot(slateID, snapshot.GetTotalUnits(), legSecurityIDs, lineupBooks)
 		}
 	}
 }
@@ -477,6 +487,13 @@ func (wc *WebClient) sendGatewayOrder(w http.ResponseWriter, r *http.Request, me
 						LegSecurityIds: legUUIDs,
 					},
 				},
+			},
+		}
+
+	case "OrderPoolSyncRequest":
+		backendMsg = &gwpb.BackendMessage{
+			Msg: &gwpb.BackendMessage_OrderPoolSyncRequest{
+				OrderPoolSyncRequest: &gwpb.OrderPoolSyncRequest{},
 			},
 		}
 

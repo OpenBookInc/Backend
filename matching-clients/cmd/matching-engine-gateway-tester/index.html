@@ -99,6 +99,7 @@
                         <label><input type="radio" name="messageType" value="NewOrder" checked> New Order</label>
                         <label><input type="radio" name="messageType" value="CancelOrder"> Cancel Order</label>
                         <label><input type="radio" name="messageType" value="SlateDefinitionRequest"> Slate Definition</label>
+                        <label><input type="radio" name="messageType" value="OrderPoolSyncRequest"> Order Pool Sync</label>
                     </div>
 
                     <!-- New Order Fields -->
@@ -163,6 +164,11 @@
                         <input type="hidden" name="slateLegSecurityIds" id="slateLegSecurityIdsHidden">
                     </div>
 
+                    <!-- Order Pool Sync Request Fields (no parameters needed) -->
+                    <div id="orderPoolSyncFields" class="form-fields">
+                        <p style="color: #666; margin: 0;">Requests a full sync of all order pool snapshots from the gateway. Responses will appear below.</p>
+                    </div>
+
                     <button type="submit">Send Message</button>
                     <div id="statusMessage" style="display: inline;"></div>
                 </form>
@@ -205,6 +211,7 @@
         const newOrderFields = document.getElementById('newOrderFields');
         const cancelOrderFields = document.getElementById('cancelOrderFields');
         const slateDefFields = document.getElementById('slateDefFields');
+        const orderPoolSyncFields = document.getElementById('orderPoolSyncFields');
         const messageTypeRadios = document.querySelectorAll('input[name="messageType"]');
         const poolsContainer = document.getElementById('poolsContainer');
 
@@ -389,12 +396,15 @@
                 newOrderFields.classList.remove('active');
                 cancelOrderFields.classList.remove('active');
                 slateDefFields.classList.remove('active');
+                orderPoolSyncFields.classList.remove('active');
                 if (this.value === 'NewOrder') {
                     newOrderFields.classList.add('active');
                 } else if (this.value === 'CancelOrder') {
                     cancelOrderFields.classList.add('active');
                 } else if (this.value === 'SlateDefinitionRequest') {
                     slateDefFields.classList.add('active');
+                } else if (this.value === 'OrderPoolSyncRequest') {
+                    orderPoolSyncFields.classList.add('active');
                 }
             });
         });

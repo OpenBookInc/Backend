@@ -149,6 +149,7 @@ type GatewayMessage struct {
 	//	*GatewayMessage_OrderPoolSnapshot
 	//	*GatewayMessage_Elimination
 	//	*GatewayMessage_SlateDefinition
+	//	*GatewayMessage_OrderPoolSyncResponse
 	Event         isGatewayMessage_Event `protobuf_oneof:"event"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -252,6 +253,15 @@ func (x *GatewayMessage) GetSlateDefinition() *SlateDefinition {
 	return nil
 }
 
+func (x *GatewayMessage) GetOrderPoolSyncResponse() *OrderPoolSyncResponse {
+	if x != nil {
+		if x, ok := x.Event.(*GatewayMessage_OrderPoolSyncResponse); ok {
+			return x.OrderPoolSyncResponse
+		}
+	}
+	return nil
+}
+
 type isGatewayMessage_Event interface {
 	isGatewayMessage_Event()
 }
@@ -280,6 +290,10 @@ type GatewayMessage_SlateDefinition struct {
 	SlateDefinition *SlateDefinition `protobuf:"bytes,7,opt,name=slate_definition,json=slateDefinition,proto3,oneof"`
 }
 
+type GatewayMessage_OrderPoolSyncResponse struct {
+	OrderPoolSyncResponse *OrderPoolSyncResponse `protobuf:"bytes,8,opt,name=order_pool_sync_response,json=orderPoolSyncResponse,proto3,oneof"`
+}
+
 func (*GatewayMessage_NewOrderAcknowledgement) isGatewayMessage_Event() {}
 
 func (*GatewayMessage_CancelOrderAcknowledgement) isGatewayMessage_Event() {}
@@ -291,6 +305,8 @@ func (*GatewayMessage_OrderPoolSnapshot) isGatewayMessage_Event() {}
 func (*GatewayMessage_Elimination) isGatewayMessage_Event() {}
 
 func (*GatewayMessage_SlateDefinition) isGatewayMessage_Event() {}
+
+func (*GatewayMessage_OrderPoolSyncResponse) isGatewayMessage_Event() {}
 
 type NewOrder struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -632,6 +648,50 @@ func (x *OrderPoolSyncRequest) GetBody() *OrderPoolSyncRequest_Body {
 	return nil
 }
 
+type OrderPoolSyncResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	NumberOfSnapshots uint64                 `protobuf:"varint,1,opt,name=number_of_snapshots,json=numberOfSnapshots,proto3" json:"number_of_snapshots,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *OrderPoolSyncResponse) Reset() {
+	*x = OrderPoolSyncResponse{}
+	mi := &file_GatewayService_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OrderPoolSyncResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OrderPoolSyncResponse) ProtoMessage() {}
+
+func (x *OrderPoolSyncResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_GatewayService_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OrderPoolSyncResponse.ProtoReflect.Descriptor instead.
+func (*OrderPoolSyncResponse) Descriptor() ([]byte, []int) {
+	return file_GatewayService_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *OrderPoolSyncResponse) GetNumberOfSnapshots() uint64 {
+	if x != nil {
+		return x.NumberOfSnapshots
+	}
+	return 0
+}
+
 type SlateDefinitionRequest struct {
 	state         protoimpl.MessageState       `protogen:"open.v1"`
 	Body          *SlateDefinitionRequest_Body `protobuf:"bytes,1,opt,name=body,proto3" json:"body,omitempty"`
@@ -641,7 +701,7 @@ type SlateDefinitionRequest struct {
 
 func (x *SlateDefinitionRequest) Reset() {
 	*x = SlateDefinitionRequest{}
-	mi := &file_GatewayService_proto_msgTypes[9]
+	mi := &file_GatewayService_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -653,7 +713,7 @@ func (x *SlateDefinitionRequest) String() string {
 func (*SlateDefinitionRequest) ProtoMessage() {}
 
 func (x *SlateDefinitionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[9]
+	mi := &file_GatewayService_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -666,7 +726,7 @@ func (x *SlateDefinitionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SlateDefinitionRequest.ProtoReflect.Descriptor instead.
 func (*SlateDefinitionRequest) Descriptor() ([]byte, []int) {
-	return file_GatewayService_proto_rawDescGZIP(), []int{9}
+	return file_GatewayService_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SlateDefinitionRequest) GetBody() *SlateDefinitionRequest_Body {
@@ -687,7 +747,7 @@ type SlateDefinition struct {
 
 func (x *SlateDefinition) Reset() {
 	*x = SlateDefinition{}
-	mi := &file_GatewayService_proto_msgTypes[10]
+	mi := &file_GatewayService_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -699,7 +759,7 @@ func (x *SlateDefinition) String() string {
 func (*SlateDefinition) ProtoMessage() {}
 
 func (x *SlateDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[10]
+	mi := &file_GatewayService_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -712,7 +772,7 @@ func (x *SlateDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SlateDefinition.ProtoReflect.Descriptor instead.
 func (*SlateDefinition) Descriptor() ([]byte, []int) {
-	return file_GatewayService_proto_rawDescGZIP(), []int{10}
+	return file_GatewayService_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SlateDefinition) GetResponseBase() *gen.ResponseBase {
@@ -748,7 +808,7 @@ type OrderPoolSnapshot struct {
 
 func (x *OrderPoolSnapshot) Reset() {
 	*x = OrderPoolSnapshot{}
-	mi := &file_GatewayService_proto_msgTypes[11]
+	mi := &file_GatewayService_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -760,7 +820,7 @@ func (x *OrderPoolSnapshot) String() string {
 func (*OrderPoolSnapshot) ProtoMessage() {}
 
 func (x *OrderPoolSnapshot) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[11]
+	mi := &file_GatewayService_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -773,7 +833,7 @@ func (x *OrderPoolSnapshot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OrderPoolSnapshot.ProtoReflect.Descriptor instead.
 func (*OrderPoolSnapshot) Descriptor() ([]byte, []int) {
-	return file_GatewayService_proto_rawDescGZIP(), []int{11}
+	return file_GatewayService_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *OrderPoolSnapshot) GetSlateId() *gen.UUID {
@@ -818,7 +878,7 @@ type NewOrder_Body struct {
 
 func (x *NewOrder_Body) Reset() {
 	*x = NewOrder_Body{}
-	mi := &file_GatewayService_proto_msgTypes[12]
+	mi := &file_GatewayService_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -830,7 +890,7 @@ func (x *NewOrder_Body) String() string {
 func (*NewOrder_Body) ProtoMessage() {}
 
 func (x *NewOrder_Body) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[12]
+	mi := &file_GatewayService_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -898,7 +958,7 @@ type NewOrder_Body_Leg struct {
 
 func (x *NewOrder_Body_Leg) Reset() {
 	*x = NewOrder_Body_Leg{}
-	mi := &file_GatewayService_proto_msgTypes[13]
+	mi := &file_GatewayService_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -910,7 +970,7 @@ func (x *NewOrder_Body_Leg) String() string {
 func (*NewOrder_Body_Leg) ProtoMessage() {}
 
 func (x *NewOrder_Body_Leg) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[13]
+	mi := &file_GatewayService_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -949,7 +1009,7 @@ type CancelOrder_Body struct {
 
 func (x *CancelOrder_Body) Reset() {
 	*x = CancelOrder_Body{}
-	mi := &file_GatewayService_proto_msgTypes[14]
+	mi := &file_GatewayService_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -961,7 +1021,7 @@ func (x *CancelOrder_Body) String() string {
 func (*CancelOrder_Body) ProtoMessage() {}
 
 func (x *CancelOrder_Body) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[14]
+	mi := &file_GatewayService_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -993,7 +1053,7 @@ type CancelOrderAcknowledgement_Body struct {
 
 func (x *CancelOrderAcknowledgement_Body) Reset() {
 	*x = CancelOrderAcknowledgement_Body{}
-	mi := &file_GatewayService_proto_msgTypes[15]
+	mi := &file_GatewayService_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1005,7 +1065,7 @@ func (x *CancelOrderAcknowledgement_Body) String() string {
 func (*CancelOrderAcknowledgement_Body) ProtoMessage() {}
 
 func (x *CancelOrderAcknowledgement_Body) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[15]
+	mi := &file_GatewayService_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1039,7 +1099,7 @@ type NewOrderAcknowledgement_Body struct {
 
 func (x *NewOrderAcknowledgement_Body) Reset() {
 	*x = NewOrderAcknowledgement_Body{}
-	mi := &file_GatewayService_proto_msgTypes[16]
+	mi := &file_GatewayService_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1051,7 +1111,7 @@ func (x *NewOrderAcknowledgement_Body) String() string {
 func (*NewOrderAcknowledgement_Body) ProtoMessage() {}
 
 func (x *NewOrderAcknowledgement_Body) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[16]
+	mi := &file_GatewayService_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1102,7 +1162,7 @@ type Match_Body struct {
 
 func (x *Match_Body) Reset() {
 	*x = Match_Body{}
-	mi := &file_GatewayService_proto_msgTypes[17]
+	mi := &file_GatewayService_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1114,7 +1174,7 @@ func (x *Match_Body) String() string {
 func (*Match_Body) ProtoMessage() {}
 
 func (x *Match_Body) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[17]
+	mi := &file_GatewayService_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1171,7 +1231,7 @@ type Match_Body_FillEvent struct {
 
 func (x *Match_Body_FillEvent) Reset() {
 	*x = Match_Body_FillEvent{}
-	mi := &file_GatewayService_proto_msgTypes[18]
+	mi := &file_GatewayService_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1183,7 +1243,7 @@ func (x *Match_Body_FillEvent) String() string {
 func (*Match_Body_FillEvent) ProtoMessage() {}
 
 func (x *Match_Body_FillEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[18]
+	mi := &file_GatewayService_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1243,7 +1303,7 @@ type OrderElimination_Body struct {
 
 func (x *OrderElimination_Body) Reset() {
 	*x = OrderElimination_Body{}
-	mi := &file_GatewayService_proto_msgTypes[19]
+	mi := &file_GatewayService_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1255,7 +1315,7 @@ func (x *OrderElimination_Body) String() string {
 func (*OrderElimination_Body) ProtoMessage() {}
 
 func (x *OrderElimination_Body) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[19]
+	mi := &file_GatewayService_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1286,7 +1346,7 @@ type OrderPoolSyncRequest_Body struct {
 
 func (x *OrderPoolSyncRequest_Body) Reset() {
 	*x = OrderPoolSyncRequest_Body{}
-	mi := &file_GatewayService_proto_msgTypes[20]
+	mi := &file_GatewayService_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1298,7 +1358,7 @@ func (x *OrderPoolSyncRequest_Body) String() string {
 func (*OrderPoolSyncRequest_Body) ProtoMessage() {}
 
 func (x *OrderPoolSyncRequest_Body) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[20]
+	mi := &file_GatewayService_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1324,7 +1384,7 @@ type SlateDefinitionRequest_Body struct {
 
 func (x *SlateDefinitionRequest_Body) Reset() {
 	*x = SlateDefinitionRequest_Body{}
-	mi := &file_GatewayService_proto_msgTypes[21]
+	mi := &file_GatewayService_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1336,7 +1396,7 @@ func (x *SlateDefinitionRequest_Body) String() string {
 func (*SlateDefinitionRequest_Body) ProtoMessage() {}
 
 func (x *SlateDefinitionRequest_Body) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[21]
+	mi := &file_GatewayService_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1349,7 +1409,7 @@ func (x *SlateDefinitionRequest_Body) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SlateDefinitionRequest_Body.ProtoReflect.Descriptor instead.
 func (*SlateDefinitionRequest_Body) Descriptor() ([]byte, []int) {
-	return file_GatewayService_proto_rawDescGZIP(), []int{9, 0}
+	return file_GatewayService_proto_rawDescGZIP(), []int{10, 0}
 }
 
 func (x *SlateDefinitionRequest_Body) GetRequestId() *gen.UUID {
@@ -1376,7 +1436,7 @@ type SlateDefinition_Lineup struct {
 
 func (x *SlateDefinition_Lineup) Reset() {
 	*x = SlateDefinition_Lineup{}
-	mi := &file_GatewayService_proto_msgTypes[22]
+	mi := &file_GatewayService_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1388,7 +1448,7 @@ func (x *SlateDefinition_Lineup) String() string {
 func (*SlateDefinition_Lineup) ProtoMessage() {}
 
 func (x *SlateDefinition_Lineup) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[22]
+	mi := &file_GatewayService_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1401,7 +1461,7 @@ func (x *SlateDefinition_Lineup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SlateDefinition_Lineup.ProtoReflect.Descriptor instead.
 func (*SlateDefinition_Lineup) Descriptor() ([]byte, []int) {
-	return file_GatewayService_proto_rawDescGZIP(), []int{10, 0}
+	return file_GatewayService_proto_rawDescGZIP(), []int{11, 0}
 }
 
 func (x *SlateDefinition_Lineup) GetLineupId() *gen.UUID {
@@ -1431,7 +1491,7 @@ type SlateDefinition_Body struct {
 
 func (x *SlateDefinition_Body) Reset() {
 	*x = SlateDefinition_Body{}
-	mi := &file_GatewayService_proto_msgTypes[23]
+	mi := &file_GatewayService_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1443,7 +1503,7 @@ func (x *SlateDefinition_Body) String() string {
 func (*SlateDefinition_Body) ProtoMessage() {}
 
 func (x *SlateDefinition_Body) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[23]
+	mi := &file_GatewayService_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1456,7 +1516,7 @@ func (x *SlateDefinition_Body) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SlateDefinition_Body.ProtoReflect.Descriptor instead.
 func (*SlateDefinition_Body) Descriptor() ([]byte, []int) {
-	return file_GatewayService_proto_rawDescGZIP(), []int{10, 1}
+	return file_GatewayService_proto_rawDescGZIP(), []int{11, 1}
 }
 
 func (x *SlateDefinition_Body) GetRequestId() *gen.UUID {
@@ -1504,7 +1564,7 @@ type OrderPoolSnapshot_LineupBook struct {
 
 func (x *OrderPoolSnapshot_LineupBook) Reset() {
 	*x = OrderPoolSnapshot_LineupBook{}
-	mi := &file_GatewayService_proto_msgTypes[24]
+	mi := &file_GatewayService_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1516,7 +1576,7 @@ func (x *OrderPoolSnapshot_LineupBook) String() string {
 func (*OrderPoolSnapshot_LineupBook) ProtoMessage() {}
 
 func (x *OrderPoolSnapshot_LineupBook) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[24]
+	mi := &file_GatewayService_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1529,7 +1589,7 @@ func (x *OrderPoolSnapshot_LineupBook) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OrderPoolSnapshot_LineupBook.ProtoReflect.Descriptor instead.
 func (*OrderPoolSnapshot_LineupBook) Descriptor() ([]byte, []int) {
-	return file_GatewayService_proto_rawDescGZIP(), []int{11, 0}
+	return file_GatewayService_proto_rawDescGZIP(), []int{12, 0}
 }
 
 func (x *OrderPoolSnapshot_LineupBook) GetIsOver() []bool {
@@ -1556,7 +1616,7 @@ type OrderPoolSnapshot_LineupBook_Level struct {
 
 func (x *OrderPoolSnapshot_LineupBook_Level) Reset() {
 	*x = OrderPoolSnapshot_LineupBook_Level{}
-	mi := &file_GatewayService_proto_msgTypes[25]
+	mi := &file_GatewayService_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1568,7 +1628,7 @@ func (x *OrderPoolSnapshot_LineupBook_Level) String() string {
 func (*OrderPoolSnapshot_LineupBook_Level) ProtoMessage() {}
 
 func (x *OrderPoolSnapshot_LineupBook_Level) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[25]
+	mi := &file_GatewayService_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1581,7 +1641,7 @@ func (x *OrderPoolSnapshot_LineupBook_Level) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use OrderPoolSnapshot_LineupBook_Level.ProtoReflect.Descriptor instead.
 func (*OrderPoolSnapshot_LineupBook_Level) Descriptor() ([]byte, []int) {
-	return file_GatewayService_proto_rawDescGZIP(), []int{11, 0, 0}
+	return file_GatewayService_proto_rawDescGZIP(), []int{12, 0, 0}
 }
 
 func (x *OrderPoolSnapshot_LineupBook_Level) GetPortion() uint64 {
@@ -1610,7 +1670,7 @@ type OrderPoolSnapshot_LineupBook_Level_Order struct {
 
 func (x *OrderPoolSnapshot_LineupBook_Level_Order) Reset() {
 	*x = OrderPoolSnapshot_LineupBook_Level_Order{}
-	mi := &file_GatewayService_proto_msgTypes[26]
+	mi := &file_GatewayService_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1622,7 +1682,7 @@ func (x *OrderPoolSnapshot_LineupBook_Level_Order) String() string {
 func (*OrderPoolSnapshot_LineupBook_Level_Order) ProtoMessage() {}
 
 func (x *OrderPoolSnapshot_LineupBook_Level_Order) ProtoReflect() protoreflect.Message {
-	mi := &file_GatewayService_proto_msgTypes[26]
+	mi := &file_GatewayService_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1635,7 +1695,7 @@ func (x *OrderPoolSnapshot_LineupBook_Level_Order) ProtoReflect() protoreflect.M
 
 // Deprecated: Use OrderPoolSnapshot_LineupBook_Level_Order.ProtoReflect.Descriptor instead.
 func (*OrderPoolSnapshot_LineupBook_Level_Order) Descriptor() ([]byte, []int) {
-	return file_GatewayService_proto_rawDescGZIP(), []int{11, 0, 0, 0}
+	return file_GatewayService_proto_rawDescGZIP(), []int{12, 0, 0, 0}
 }
 
 func (x *OrderPoolSnapshot_LineupBook_Level_Order) GetQuantityRemaining() uint64 {
@@ -1676,7 +1736,7 @@ const file_GatewayService_proto_rawDesc = "" +
 	"\fcancel_order\x18\x04 \x01(\v2+.OpenBook.GatewayServicePackage.CancelOrderH\x00R\vcancelOrder\x12m\n" +
 	"\x17order_pool_sync_request\x18\x05 \x01(\v24.OpenBook.GatewayServicePackage.OrderPoolSyncRequestH\x00R\x14orderPoolSyncRequest\x12r\n" +
 	"\x18slate_definition_request\x18\x06 \x01(\v26.OpenBook.GatewayServicePackage.SlateDefinitionRequestH\x00R\x16slateDefinitionRequestB\x05\n" +
-	"\x03msg\"\xcc\x05\n" +
+	"\x03msg\"\xbe\x06\n" +
 	"\x0eGatewayMessage\x12b\n" +
 	"\x16sequenced_message_base\x18\x01 \x01(\v2,.OpenBook.CommonPackage.SequencedMessageBaseR\x14sequencedMessageBase\x12u\n" +
 	"\x19new_order_acknowledgement\x18\x02 \x01(\v27.OpenBook.GatewayServicePackage.NewOrderAcknowledgementH\x00R\x17newOrderAcknowledgement\x12~\n" +
@@ -1684,7 +1744,8 @@ const file_GatewayService_proto_rawDesc = "" +
 	"\x05match\x18\x04 \x01(\v2%.OpenBook.GatewayServicePackage.MatchH\x00R\x05match\x12c\n" +
 	"\x13order_pool_snapshot\x18\x05 \x01(\v21.OpenBook.GatewayServicePackage.OrderPoolSnapshotH\x00R\x11orderPoolSnapshot\x12T\n" +
 	"\velimination\x18\x06 \x01(\v20.OpenBook.GatewayServicePackage.OrderEliminationH\x00R\velimination\x12\\\n" +
-	"\x10slate_definition\x18\a \x01(\v2/.OpenBook.GatewayServicePackage.SlateDefinitionH\x00R\x0fslateDefinitionB\a\n" +
+	"\x10slate_definition\x18\a \x01(\v2/.OpenBook.GatewayServicePackage.SlateDefinitionH\x00R\x0fslateDefinition\x12p\n" +
+	"\x18order_pool_sync_response\x18\b \x01(\v25.OpenBook.GatewayServicePackage.OrderPoolSyncResponseH\x00R\x15orderPoolSyncResponseB\a\n" +
 	"\x05event\"\xda\x03\n" +
 	"\bNewOrder\x12A\n" +
 	"\x04body\x18\x01 \x01(\v2-.OpenBook.GatewayServicePackage.NewOrder.BodyR\x04body\x1a\x8a\x03\n" +
@@ -1738,7 +1799,9 @@ const file_GatewayService_proto_rawDesc = "" +
 	"\border_id\x18\x01 \x01(\v2\x1c.OpenBook.CommonPackage.UUIDR\aorderId\"m\n" +
 	"\x14OrderPoolSyncRequest\x12M\n" +
 	"\x04body\x18\x01 \x01(\v29.OpenBook.GatewayServicePackage.OrderPoolSyncRequest.BodyR\x04body\x1a\x06\n" +
-	"\x04Body\"\xf7\x01\n" +
+	"\x04Body\"G\n" +
+	"\x15OrderPoolSyncResponse\x12.\n" +
+	"\x13number_of_snapshots\x18\x01 \x01(\x04R\x11numberOfSnapshots\"\xf7\x01\n" +
 	"\x16SlateDefinitionRequest\x12O\n" +
 	"\x04body\x18\x01 \x01(\v2;.OpenBook.GatewayServicePackage.SlateDefinitionRequest.BodyR\x04body\x1a\x8b\x01\n" +
 	"\x04Body\x12;\n" +
@@ -1793,7 +1856,7 @@ func file_GatewayService_proto_rawDescGZIP() []byte {
 	return file_GatewayService_proto_rawDescData
 }
 
-var file_GatewayService_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_GatewayService_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_GatewayService_proto_goTypes = []any{
 	(*BackendMessage)(nil),                           // 0: OpenBook.GatewayServicePackage.BackendMessage
 	(*GatewayMessage)(nil),                           // 1: OpenBook.GatewayServicePackage.GatewayMessage
@@ -1804,91 +1867,93 @@ var file_GatewayService_proto_goTypes = []any{
 	(*Match)(nil),                                    // 6: OpenBook.GatewayServicePackage.Match
 	(*OrderElimination)(nil),                         // 7: OpenBook.GatewayServicePackage.OrderElimination
 	(*OrderPoolSyncRequest)(nil),                     // 8: OpenBook.GatewayServicePackage.OrderPoolSyncRequest
-	(*SlateDefinitionRequest)(nil),                   // 9: OpenBook.GatewayServicePackage.SlateDefinitionRequest
-	(*SlateDefinition)(nil),                          // 10: OpenBook.GatewayServicePackage.SlateDefinition
-	(*OrderPoolSnapshot)(nil),                        // 11: OpenBook.GatewayServicePackage.OrderPoolSnapshot
-	(*NewOrder_Body)(nil),                            // 12: OpenBook.GatewayServicePackage.NewOrder.Body
-	(*NewOrder_Body_Leg)(nil),                        // 13: OpenBook.GatewayServicePackage.NewOrder.Body.Leg
-	(*CancelOrder_Body)(nil),                         // 14: OpenBook.GatewayServicePackage.CancelOrder.Body
-	(*CancelOrderAcknowledgement_Body)(nil),          // 15: OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.Body
-	(*NewOrderAcknowledgement_Body)(nil),             // 16: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.Body
-	(*Match_Body)(nil),                               // 17: OpenBook.GatewayServicePackage.Match.Body
-	(*Match_Body_FillEvent)(nil),                     // 18: OpenBook.GatewayServicePackage.Match.Body.FillEvent
-	(*OrderElimination_Body)(nil),                    // 19: OpenBook.GatewayServicePackage.OrderElimination.Body
-	(*OrderPoolSyncRequest_Body)(nil),                // 20: OpenBook.GatewayServicePackage.OrderPoolSyncRequest.Body
-	(*SlateDefinitionRequest_Body)(nil),              // 21: OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body
-	(*SlateDefinition_Lineup)(nil),                   // 22: OpenBook.GatewayServicePackage.SlateDefinition.Lineup
-	(*SlateDefinition_Body)(nil),                     // 23: OpenBook.GatewayServicePackage.SlateDefinition.Body
-	(*OrderPoolSnapshot_LineupBook)(nil),             // 24: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook
-	(*OrderPoolSnapshot_LineupBook_Level)(nil),       // 25: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level
-	(*OrderPoolSnapshot_LineupBook_Level_Order)(nil), // 26: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order
-	(*gen.SequencedMessageBase)(nil),                 // 27: OpenBook.CommonPackage.SequencedMessageBase
-	(*gen.ResponseBase)(nil),                         // 28: OpenBook.CommonPackage.ResponseBase
-	(*gen.FallibleBase)(nil),                         // 29: OpenBook.CommonPackage.FallibleBase
-	(*gen.UUID)(nil),                                 // 30: OpenBook.CommonPackage.UUID
-	(gen.OrderType)(0),                               // 31: OpenBook.CommonPackage.OrderType
+	(*OrderPoolSyncResponse)(nil),                    // 9: OpenBook.GatewayServicePackage.OrderPoolSyncResponse
+	(*SlateDefinitionRequest)(nil),                   // 10: OpenBook.GatewayServicePackage.SlateDefinitionRequest
+	(*SlateDefinition)(nil),                          // 11: OpenBook.GatewayServicePackage.SlateDefinition
+	(*OrderPoolSnapshot)(nil),                        // 12: OpenBook.GatewayServicePackage.OrderPoolSnapshot
+	(*NewOrder_Body)(nil),                            // 13: OpenBook.GatewayServicePackage.NewOrder.Body
+	(*NewOrder_Body_Leg)(nil),                        // 14: OpenBook.GatewayServicePackage.NewOrder.Body.Leg
+	(*CancelOrder_Body)(nil),                         // 15: OpenBook.GatewayServicePackage.CancelOrder.Body
+	(*CancelOrderAcknowledgement_Body)(nil),          // 16: OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.Body
+	(*NewOrderAcknowledgement_Body)(nil),             // 17: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.Body
+	(*Match_Body)(nil),                               // 18: OpenBook.GatewayServicePackage.Match.Body
+	(*Match_Body_FillEvent)(nil),                     // 19: OpenBook.GatewayServicePackage.Match.Body.FillEvent
+	(*OrderElimination_Body)(nil),                    // 20: OpenBook.GatewayServicePackage.OrderElimination.Body
+	(*OrderPoolSyncRequest_Body)(nil),                // 21: OpenBook.GatewayServicePackage.OrderPoolSyncRequest.Body
+	(*SlateDefinitionRequest_Body)(nil),              // 22: OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body
+	(*SlateDefinition_Lineup)(nil),                   // 23: OpenBook.GatewayServicePackage.SlateDefinition.Lineup
+	(*SlateDefinition_Body)(nil),                     // 24: OpenBook.GatewayServicePackage.SlateDefinition.Body
+	(*OrderPoolSnapshot_LineupBook)(nil),             // 25: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook
+	(*OrderPoolSnapshot_LineupBook_Level)(nil),       // 26: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level
+	(*OrderPoolSnapshot_LineupBook_Level_Order)(nil), // 27: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order
+	(*gen.SequencedMessageBase)(nil),                 // 28: OpenBook.CommonPackage.SequencedMessageBase
+	(*gen.ResponseBase)(nil),                         // 29: OpenBook.CommonPackage.ResponseBase
+	(*gen.FallibleBase)(nil),                         // 30: OpenBook.CommonPackage.FallibleBase
+	(*gen.UUID)(nil),                                 // 31: OpenBook.CommonPackage.UUID
+	(gen.OrderType)(0),                               // 32: OpenBook.CommonPackage.OrderType
 }
 var file_GatewayService_proto_depIdxs = []int32{
 	2,  // 0: OpenBook.GatewayServicePackage.BackendMessage.new_order:type_name -> OpenBook.GatewayServicePackage.NewOrder
 	3,  // 1: OpenBook.GatewayServicePackage.BackendMessage.cancel_order:type_name -> OpenBook.GatewayServicePackage.CancelOrder
 	8,  // 2: OpenBook.GatewayServicePackage.BackendMessage.order_pool_sync_request:type_name -> OpenBook.GatewayServicePackage.OrderPoolSyncRequest
-	9,  // 3: OpenBook.GatewayServicePackage.BackendMessage.slate_definition_request:type_name -> OpenBook.GatewayServicePackage.SlateDefinitionRequest
-	27, // 4: OpenBook.GatewayServicePackage.GatewayMessage.sequenced_message_base:type_name -> OpenBook.CommonPackage.SequencedMessageBase
+	10, // 3: OpenBook.GatewayServicePackage.BackendMessage.slate_definition_request:type_name -> OpenBook.GatewayServicePackage.SlateDefinitionRequest
+	28, // 4: OpenBook.GatewayServicePackage.GatewayMessage.sequenced_message_base:type_name -> OpenBook.CommonPackage.SequencedMessageBase
 	5,  // 5: OpenBook.GatewayServicePackage.GatewayMessage.new_order_acknowledgement:type_name -> OpenBook.GatewayServicePackage.NewOrderAcknowledgement
 	4,  // 6: OpenBook.GatewayServicePackage.GatewayMessage.cancel_order_acknowledgement:type_name -> OpenBook.GatewayServicePackage.CancelOrderAcknowledgement
 	6,  // 7: OpenBook.GatewayServicePackage.GatewayMessage.match:type_name -> OpenBook.GatewayServicePackage.Match
-	11, // 8: OpenBook.GatewayServicePackage.GatewayMessage.order_pool_snapshot:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot
+	12, // 8: OpenBook.GatewayServicePackage.GatewayMessage.order_pool_snapshot:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot
 	7,  // 9: OpenBook.GatewayServicePackage.GatewayMessage.elimination:type_name -> OpenBook.GatewayServicePackage.OrderElimination
-	10, // 10: OpenBook.GatewayServicePackage.GatewayMessage.slate_definition:type_name -> OpenBook.GatewayServicePackage.SlateDefinition
-	12, // 11: OpenBook.GatewayServicePackage.NewOrder.body:type_name -> OpenBook.GatewayServicePackage.NewOrder.Body
-	14, // 12: OpenBook.GatewayServicePackage.CancelOrder.body:type_name -> OpenBook.GatewayServicePackage.CancelOrder.Body
-	28, // 13: OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.response_base:type_name -> OpenBook.CommonPackage.ResponseBase
-	29, // 14: OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.fallible_base:type_name -> OpenBook.CommonPackage.FallibleBase
-	15, // 15: OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.body:type_name -> OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.Body
-	28, // 16: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.response_base:type_name -> OpenBook.CommonPackage.ResponseBase
-	29, // 17: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.fallible_base:type_name -> OpenBook.CommonPackage.FallibleBase
-	16, // 18: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.body:type_name -> OpenBook.GatewayServicePackage.NewOrderAcknowledgement.Body
-	17, // 19: OpenBook.GatewayServicePackage.Match.body:type_name -> OpenBook.GatewayServicePackage.Match.Body
-	19, // 20: OpenBook.GatewayServicePackage.OrderElimination.body:type_name -> OpenBook.GatewayServicePackage.OrderElimination.Body
-	20, // 21: OpenBook.GatewayServicePackage.OrderPoolSyncRequest.body:type_name -> OpenBook.GatewayServicePackage.OrderPoolSyncRequest.Body
-	21, // 22: OpenBook.GatewayServicePackage.SlateDefinitionRequest.body:type_name -> OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body
-	28, // 23: OpenBook.GatewayServicePackage.SlateDefinition.response_base:type_name -> OpenBook.CommonPackage.ResponseBase
-	29, // 24: OpenBook.GatewayServicePackage.SlateDefinition.fallible_base:type_name -> OpenBook.CommonPackage.FallibleBase
-	23, // 25: OpenBook.GatewayServicePackage.SlateDefinition.body:type_name -> OpenBook.GatewayServicePackage.SlateDefinition.Body
-	30, // 26: OpenBook.GatewayServicePackage.OrderPoolSnapshot.slate_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 27: OpenBook.GatewayServicePackage.OrderPoolSnapshot.leg_security_ids:type_name -> OpenBook.CommonPackage.UUID
-	24, // 28: OpenBook.GatewayServicePackage.OrderPoolSnapshot.lineup_books:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook
-	30, // 29: OpenBook.GatewayServicePackage.NewOrder.Body.user_id:type_name -> OpenBook.CommonPackage.UUID
-	13, // 30: OpenBook.GatewayServicePackage.NewOrder.Body.legs:type_name -> OpenBook.GatewayServicePackage.NewOrder.Body.Leg
-	31, // 31: OpenBook.GatewayServicePackage.NewOrder.Body.order_type:type_name -> OpenBook.CommonPackage.OrderType
-	30, // 32: OpenBook.GatewayServicePackage.NewOrder.Body.Leg.leg_security_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 33: OpenBook.GatewayServicePackage.CancelOrder.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 34: OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 35: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 36: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.Body.user_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 37: OpenBook.GatewayServicePackage.Match.Body.match_id:type_name -> OpenBook.CommonPackage.UUID
-	18, // 38: OpenBook.GatewayServicePackage.Match.Body.fill_events:type_name -> OpenBook.GatewayServicePackage.Match.Body.FillEvent
-	30, // 39: OpenBook.GatewayServicePackage.Match.Body.FillEvent.fill_event_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 40: OpenBook.GatewayServicePackage.Match.Body.FillEvent.order_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 41: OpenBook.GatewayServicePackage.OrderElimination.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 42: OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body.request_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 43: OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body.leg_security_ids:type_name -> OpenBook.CommonPackage.UUID
-	30, // 44: OpenBook.GatewayServicePackage.SlateDefinition.Lineup.lineup_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 45: OpenBook.GatewayServicePackage.SlateDefinition.Body.request_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 46: OpenBook.GatewayServicePackage.SlateDefinition.Body.slate_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 47: OpenBook.GatewayServicePackage.SlateDefinition.Body.leg_security_ids:type_name -> OpenBook.CommonPackage.UUID
-	22, // 48: OpenBook.GatewayServicePackage.SlateDefinition.Body.lineups:type_name -> OpenBook.GatewayServicePackage.SlateDefinition.Lineup
-	25, // 49: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.levels:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level
-	26, // 50: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.orders:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order
-	30, // 51: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order.order_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 52: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order.user_id:type_name -> OpenBook.CommonPackage.UUID
-	0,  // 53: OpenBook.GatewayServicePackage.GatewayServerService.CreateTradeStream:input_type -> OpenBook.GatewayServicePackage.BackendMessage
-	1,  // 54: OpenBook.GatewayServicePackage.GatewayServerService.CreateTradeStream:output_type -> OpenBook.GatewayServicePackage.GatewayMessage
-	54, // [54:55] is the sub-list for method output_type
-	53, // [53:54] is the sub-list for method input_type
-	53, // [53:53] is the sub-list for extension type_name
-	53, // [53:53] is the sub-list for extension extendee
-	0,  // [0:53] is the sub-list for field type_name
+	11, // 10: OpenBook.GatewayServicePackage.GatewayMessage.slate_definition:type_name -> OpenBook.GatewayServicePackage.SlateDefinition
+	9,  // 11: OpenBook.GatewayServicePackage.GatewayMessage.order_pool_sync_response:type_name -> OpenBook.GatewayServicePackage.OrderPoolSyncResponse
+	13, // 12: OpenBook.GatewayServicePackage.NewOrder.body:type_name -> OpenBook.GatewayServicePackage.NewOrder.Body
+	15, // 13: OpenBook.GatewayServicePackage.CancelOrder.body:type_name -> OpenBook.GatewayServicePackage.CancelOrder.Body
+	29, // 14: OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.response_base:type_name -> OpenBook.CommonPackage.ResponseBase
+	30, // 15: OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.fallible_base:type_name -> OpenBook.CommonPackage.FallibleBase
+	16, // 16: OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.body:type_name -> OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.Body
+	29, // 17: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.response_base:type_name -> OpenBook.CommonPackage.ResponseBase
+	30, // 18: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.fallible_base:type_name -> OpenBook.CommonPackage.FallibleBase
+	17, // 19: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.body:type_name -> OpenBook.GatewayServicePackage.NewOrderAcknowledgement.Body
+	18, // 20: OpenBook.GatewayServicePackage.Match.body:type_name -> OpenBook.GatewayServicePackage.Match.Body
+	20, // 21: OpenBook.GatewayServicePackage.OrderElimination.body:type_name -> OpenBook.GatewayServicePackage.OrderElimination.Body
+	21, // 22: OpenBook.GatewayServicePackage.OrderPoolSyncRequest.body:type_name -> OpenBook.GatewayServicePackage.OrderPoolSyncRequest.Body
+	22, // 23: OpenBook.GatewayServicePackage.SlateDefinitionRequest.body:type_name -> OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body
+	29, // 24: OpenBook.GatewayServicePackage.SlateDefinition.response_base:type_name -> OpenBook.CommonPackage.ResponseBase
+	30, // 25: OpenBook.GatewayServicePackage.SlateDefinition.fallible_base:type_name -> OpenBook.CommonPackage.FallibleBase
+	24, // 26: OpenBook.GatewayServicePackage.SlateDefinition.body:type_name -> OpenBook.GatewayServicePackage.SlateDefinition.Body
+	31, // 27: OpenBook.GatewayServicePackage.OrderPoolSnapshot.slate_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 28: OpenBook.GatewayServicePackage.OrderPoolSnapshot.leg_security_ids:type_name -> OpenBook.CommonPackage.UUID
+	25, // 29: OpenBook.GatewayServicePackage.OrderPoolSnapshot.lineup_books:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook
+	31, // 30: OpenBook.GatewayServicePackage.NewOrder.Body.user_id:type_name -> OpenBook.CommonPackage.UUID
+	14, // 31: OpenBook.GatewayServicePackage.NewOrder.Body.legs:type_name -> OpenBook.GatewayServicePackage.NewOrder.Body.Leg
+	32, // 32: OpenBook.GatewayServicePackage.NewOrder.Body.order_type:type_name -> OpenBook.CommonPackage.OrderType
+	31, // 33: OpenBook.GatewayServicePackage.NewOrder.Body.Leg.leg_security_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 34: OpenBook.GatewayServicePackage.CancelOrder.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 35: OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 36: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 37: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.Body.user_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 38: OpenBook.GatewayServicePackage.Match.Body.match_id:type_name -> OpenBook.CommonPackage.UUID
+	19, // 39: OpenBook.GatewayServicePackage.Match.Body.fill_events:type_name -> OpenBook.GatewayServicePackage.Match.Body.FillEvent
+	31, // 40: OpenBook.GatewayServicePackage.Match.Body.FillEvent.fill_event_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 41: OpenBook.GatewayServicePackage.Match.Body.FillEvent.order_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 42: OpenBook.GatewayServicePackage.OrderElimination.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 43: OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body.request_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 44: OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body.leg_security_ids:type_name -> OpenBook.CommonPackage.UUID
+	31, // 45: OpenBook.GatewayServicePackage.SlateDefinition.Lineup.lineup_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 46: OpenBook.GatewayServicePackage.SlateDefinition.Body.request_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 47: OpenBook.GatewayServicePackage.SlateDefinition.Body.slate_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 48: OpenBook.GatewayServicePackage.SlateDefinition.Body.leg_security_ids:type_name -> OpenBook.CommonPackage.UUID
+	23, // 49: OpenBook.GatewayServicePackage.SlateDefinition.Body.lineups:type_name -> OpenBook.GatewayServicePackage.SlateDefinition.Lineup
+	26, // 50: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.levels:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level
+	27, // 51: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.orders:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order
+	31, // 52: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order.order_id:type_name -> OpenBook.CommonPackage.UUID
+	31, // 53: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order.user_id:type_name -> OpenBook.CommonPackage.UUID
+	0,  // 54: OpenBook.GatewayServicePackage.GatewayServerService.CreateTradeStream:input_type -> OpenBook.GatewayServicePackage.BackendMessage
+	1,  // 55: OpenBook.GatewayServicePackage.GatewayServerService.CreateTradeStream:output_type -> OpenBook.GatewayServicePackage.GatewayMessage
+	55, // [55:56] is the sub-list for method output_type
+	54, // [54:55] is the sub-list for method input_type
+	54, // [54:54] is the sub-list for extension type_name
+	54, // [54:54] is the sub-list for extension extendee
+	0,  // [0:54] is the sub-list for field type_name
 }
 
 func init() { file_GatewayService_proto_init() }
@@ -1909,6 +1974,7 @@ func file_GatewayService_proto_init() {
 		(*GatewayMessage_OrderPoolSnapshot)(nil),
 		(*GatewayMessage_Elimination)(nil),
 		(*GatewayMessage_SlateDefinition)(nil),
+		(*GatewayMessage_OrderPoolSyncResponse)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1916,7 +1982,7 @@ func file_GatewayService_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_GatewayService_proto_rawDesc), len(file_GatewayService_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   27,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
