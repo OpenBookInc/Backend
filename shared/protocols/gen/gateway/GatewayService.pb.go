@@ -1032,6 +1032,7 @@ type NewOrderAcknowledgement_Body struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ClientOrderId uint64                 `protobuf:"varint,1,opt,name=client_order_id,json=clientOrderId,proto3" json:"client_order_id,omitempty"`
 	OrderId       *gen.UUID              `protobuf:"bytes,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	UserId        *gen.UUID              `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1076,6 +1077,13 @@ func (x *NewOrderAcknowledgement_Body) GetClientOrderId() uint64 {
 func (x *NewOrderAcknowledgement_Body) GetOrderId() *gen.UUID {
 	if x != nil {
 		return x.OrderId
+	}
+	return nil
+}
+
+func (x *NewOrderAcknowledgement_Body) GetUserId() *gen.UUID {
+	if x != nil {
+		return x.UserId
 	}
 	return nil
 }
@@ -1700,14 +1708,15 @@ const file_GatewayService_proto_rawDesc = "" +
 	"\rfallible_base\x18\x02 \x01(\v2$.OpenBook.CommonPackage.FallibleBaseR\ffallibleBase\x12S\n" +
 	"\x04body\x18\x03 \x01(\v2?.OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.BodyR\x04body\x1a?\n" +
 	"\x04Body\x127\n" +
-	"\border_id\x18\x01 \x01(\v2\x1c.OpenBook.CommonPackage.UUIDR\aorderId\"\xea\x02\n" +
+	"\border_id\x18\x01 \x01(\v2\x1c.OpenBook.CommonPackage.UUIDR\aorderId\"\xa2\x03\n" +
 	"\x17NewOrderAcknowledgement\x12I\n" +
 	"\rresponse_base\x18\x01 \x01(\v2$.OpenBook.CommonPackage.ResponseBaseR\fresponseBase\x12I\n" +
 	"\rfallible_base\x18\x02 \x01(\v2$.OpenBook.CommonPackage.FallibleBaseR\ffallibleBase\x12P\n" +
-	"\x04body\x18\x03 \x01(\v2<.OpenBook.GatewayServicePackage.NewOrderAcknowledgement.BodyR\x04body\x1ag\n" +
+	"\x04body\x18\x03 \x01(\v2<.OpenBook.GatewayServicePackage.NewOrderAcknowledgement.BodyR\x04body\x1a\x9e\x01\n" +
 	"\x04Body\x12&\n" +
 	"\x0fclient_order_id\x18\x01 \x01(\x04R\rclientOrderId\x127\n" +
-	"\border_id\x18\x02 \x01(\v2\x1c.OpenBook.CommonPackage.UUIDR\aorderId\"\xa8\x04\n" +
+	"\border_id\x18\x02 \x01(\v2\x1c.OpenBook.CommonPackage.UUIDR\aorderId\x125\n" +
+	"\auser_id\x18\x03 \x01(\v2\x1c.OpenBook.CommonPackage.UUIDR\x06userId\"\xa8\x04\n" +
 	"\x05Match\x12>\n" +
 	"\x04body\x18\x01 \x01(\v2*.OpenBook.GatewayServicePackage.Match.BodyR\x04body\x1a\xde\x03\n" +
 	"\x04Body\x12%\n" +
@@ -1856,29 +1865,30 @@ var file_GatewayService_proto_depIdxs = []int32{
 	30, // 33: OpenBook.GatewayServicePackage.CancelOrder.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
 	30, // 34: OpenBook.GatewayServicePackage.CancelOrderAcknowledgement.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
 	30, // 35: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 36: OpenBook.GatewayServicePackage.Match.Body.match_id:type_name -> OpenBook.CommonPackage.UUID
-	18, // 37: OpenBook.GatewayServicePackage.Match.Body.fill_events:type_name -> OpenBook.GatewayServicePackage.Match.Body.FillEvent
-	30, // 38: OpenBook.GatewayServicePackage.Match.Body.FillEvent.fill_event_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 39: OpenBook.GatewayServicePackage.Match.Body.FillEvent.order_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 40: OpenBook.GatewayServicePackage.OrderElimination.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 41: OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body.request_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 42: OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body.leg_security_ids:type_name -> OpenBook.CommonPackage.UUID
-	30, // 43: OpenBook.GatewayServicePackage.SlateDefinition.Lineup.lineup_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 44: OpenBook.GatewayServicePackage.SlateDefinition.Body.request_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 45: OpenBook.GatewayServicePackage.SlateDefinition.Body.slate_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 46: OpenBook.GatewayServicePackage.SlateDefinition.Body.leg_security_ids:type_name -> OpenBook.CommonPackage.UUID
-	22, // 47: OpenBook.GatewayServicePackage.SlateDefinition.Body.lineups:type_name -> OpenBook.GatewayServicePackage.SlateDefinition.Lineup
-	25, // 48: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.levels:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level
-	26, // 49: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.orders:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order
-	30, // 50: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order.order_id:type_name -> OpenBook.CommonPackage.UUID
-	30, // 51: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order.user_id:type_name -> OpenBook.CommonPackage.UUID
-	0,  // 52: OpenBook.GatewayServicePackage.GatewayServerService.CreateTradeStream:input_type -> OpenBook.GatewayServicePackage.BackendMessage
-	1,  // 53: OpenBook.GatewayServicePackage.GatewayServerService.CreateTradeStream:output_type -> OpenBook.GatewayServicePackage.GatewayMessage
-	53, // [53:54] is the sub-list for method output_type
-	52, // [52:53] is the sub-list for method input_type
-	52, // [52:52] is the sub-list for extension type_name
-	52, // [52:52] is the sub-list for extension extendee
-	0,  // [0:52] is the sub-list for field type_name
+	30, // 36: OpenBook.GatewayServicePackage.NewOrderAcknowledgement.Body.user_id:type_name -> OpenBook.CommonPackage.UUID
+	30, // 37: OpenBook.GatewayServicePackage.Match.Body.match_id:type_name -> OpenBook.CommonPackage.UUID
+	18, // 38: OpenBook.GatewayServicePackage.Match.Body.fill_events:type_name -> OpenBook.GatewayServicePackage.Match.Body.FillEvent
+	30, // 39: OpenBook.GatewayServicePackage.Match.Body.FillEvent.fill_event_id:type_name -> OpenBook.CommonPackage.UUID
+	30, // 40: OpenBook.GatewayServicePackage.Match.Body.FillEvent.order_id:type_name -> OpenBook.CommonPackage.UUID
+	30, // 41: OpenBook.GatewayServicePackage.OrderElimination.Body.order_id:type_name -> OpenBook.CommonPackage.UUID
+	30, // 42: OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body.request_id:type_name -> OpenBook.CommonPackage.UUID
+	30, // 43: OpenBook.GatewayServicePackage.SlateDefinitionRequest.Body.leg_security_ids:type_name -> OpenBook.CommonPackage.UUID
+	30, // 44: OpenBook.GatewayServicePackage.SlateDefinition.Lineup.lineup_id:type_name -> OpenBook.CommonPackage.UUID
+	30, // 45: OpenBook.GatewayServicePackage.SlateDefinition.Body.request_id:type_name -> OpenBook.CommonPackage.UUID
+	30, // 46: OpenBook.GatewayServicePackage.SlateDefinition.Body.slate_id:type_name -> OpenBook.CommonPackage.UUID
+	30, // 47: OpenBook.GatewayServicePackage.SlateDefinition.Body.leg_security_ids:type_name -> OpenBook.CommonPackage.UUID
+	22, // 48: OpenBook.GatewayServicePackage.SlateDefinition.Body.lineups:type_name -> OpenBook.GatewayServicePackage.SlateDefinition.Lineup
+	25, // 49: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.levels:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level
+	26, // 50: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.orders:type_name -> OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order
+	30, // 51: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order.order_id:type_name -> OpenBook.CommonPackage.UUID
+	30, // 52: OpenBook.GatewayServicePackage.OrderPoolSnapshot.LineupBook.Level.Order.user_id:type_name -> OpenBook.CommonPackage.UUID
+	0,  // 53: OpenBook.GatewayServicePackage.GatewayServerService.CreateTradeStream:input_type -> OpenBook.GatewayServicePackage.BackendMessage
+	1,  // 54: OpenBook.GatewayServicePackage.GatewayServerService.CreateTradeStream:output_type -> OpenBook.GatewayServicePackage.GatewayMessage
+	54, // [54:55] is the sub-list for method output_type
+	53, // [53:54] is the sub-list for method input_type
+	53, // [53:53] is the sub-list for extension type_name
+	53, // [53:53] is the sub-list for extension extendee
+	0,  // [0:53] is the sub-list for field type_name
 }
 
 func init() { file_GatewayService_proto_init() }

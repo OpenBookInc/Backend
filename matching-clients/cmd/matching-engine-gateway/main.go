@@ -589,6 +589,7 @@ func (gw *Gateway) handleNewOrderAcknowledgement(ctx context.Context, ack *pb.Ne
 					Body: &gwpb.NewOrderAcknowledgement_Body{
 						ClientOrderId: pendingOrder.BackendClientOrderID,
 						OrderId:       uuidToProto(dbRecordID),
+						UserId:        uuidToProto(pendingOrder.UserID),
 					},
 				},
 			},
@@ -622,6 +623,7 @@ func (gw *Gateway) handleNewOrderAcknowledgement(ctx context.Context, ack *pb.Ne
 					Body: &gwpb.NewOrderAcknowledgement_Body{
 						ClientOrderId: pendingOrder.BackendClientOrderID,
 						OrderId:       uuidToProto(dbRecordID),
+						UserId:        uuidToProto(pendingOrder.UserID),
 					},
 				},
 			},
@@ -1069,7 +1071,7 @@ func (gw *Gateway) handleClientNewOrder(ctx context.Context, clientStream gwpb.G
 	userID := utils.UUIDFromUint64(order.Body.UserId.GetUpper(), order.Body.UserId.GetLower())
 
 	if !gw.isUpstreamConnected() {
-		return gw.sendOrderRejection(clientStream, backendClientOrderID, "matching server is not available")
+		return gw.sendOrderRejection(clientStream, backendClientOrderID, userID, "matching server is not available")
 	}
 
 	log.Printf("Processing new order from client: clientOrderId=%d, userId=%s\n", backendClientOrderID, userID.String())
@@ -1091,7 +1093,7 @@ func (gw *Gateway) handleClientNewOrder(ctx context.Context, clientStream gwpb.G
 	slateAndLineups, err := gw.EnsureSlateAndLineups(ctx, marketIDs, totalUnits)
 	if err != nil {
 		log.Printf("Failed to ensure slate and lineups: %v\n", err)
-		return gw.sendOrderRejection(clientStream, backendClientOrderID, fmt.Sprintf("failed to ensure slate: %v", err))
+		return gw.sendOrderRejection(clientStream, backendClientOrderID, userID, fmt.Sprintf("failed to ensure slate: %v", err))
 	}
 
 	gw.poolTracker.SetSlateTotalUnits(slateAndLineups.Slate.ID, uint64(slateAndLineups.Slate.TotalUnits))
@@ -1099,7 +1101,7 @@ func (gw *Gateway) handleClientNewOrder(ctx context.Context, clientStream gwpb.G
 	lineupID, lineupIndex, err := FindLineup(slateAndLineups, legs)
 	if err != nil {
 		log.Printf("Failed to find lineup: %v\n", err)
-		return gw.sendOrderRejection(clientStream, backendClientOrderID, fmt.Sprintf("failed to find lineup: %v", err))
+		return gw.sendOrderRejection(clientStream, backendClientOrderID, userID, fmt.Sprintf("failed to find lineup: %v", err))
 	}
 
 	// Ensure the pool is defined on the upstream matching server before sending orders
@@ -1109,7 +1111,7 @@ func (gw *Gateway) handleClientNewOrder(ctx context.Context, clientStream gwpb.G
 	dbRecordID, err := gw.CreateExchangeOrder(ctx, lineupID, userID, protoOrderTypeToEnum(order.Body.OrderType), order.Body.Portion, order.Body.Quantity, backendClientOrderID, gen.ExchangeOrderStatusReceivedByBackend)
 	if err != nil {
 		log.Printf("Failed to create exchange order: %v\n", err)
-		return gw.sendOrderRejection(clientStream, backendClientOrderID, fmt.Sprintf("failed to create order: %v", err))
+		return gw.sendOrderRejection(clientStream, backendClientOrderID, userID, fmt.Sprintf("failed to create order: %v", err))
 	}
 
 	// Step 3: Track the pending order and client stream
@@ -1186,7 +1188,7 @@ func (gw *Gateway) handleClientNewOrder(ctx context.Context, clientStream gwpb.G
 		if err := gw.CancelExchangeOrderDueToExchange(ctx, dbRecordID); err != nil {
 			log.Printf("ERROR: Failed to cancel order %s on timeout: %v\n", dbRecordID.String(), err)
 		}
-		return gw.sendOrderRejection(clientStream, backendClientOrderID, "timeout forwarding to matching server")
+		return gw.sendOrderRejection(clientStream, backendClientOrderID, userID, "timeout forwarding to matching server")
 	}
 
 	return nil
@@ -1326,7 +1328,7 @@ func (gw *Gateway) broadcastPoolSnapshot(slateID utils.UUID) {
 }
 
 // sendOrderRejection sends a rejection acknowledgement back to the client using the gateway proto
-func (gw *Gateway) sendOrderRejection(clientStream gwpb.GatewayServerService_CreateTradeStreamServer, backendClientOrderID uint64, reason string) error {
+func (gw *Gateway) sendOrderRejection(clientStream gwpb.GatewayServerService_CreateTradeStreamServer, backendClientOrderID uint64, userID utils.UUID, reason string) error {
 	resp := &gwpb.GatewayMessage{
 		SequencedMessageBase: &common.SequencedMessageBase{
 			SequenceNumber: 0,
@@ -1339,6 +1341,7 @@ func (gw *Gateway) sendOrderRejection(clientStream gwpb.GatewayServerService_Cre
 				},
 				Body: &gwpb.NewOrderAcknowledgement_Body{
 					ClientOrderId: backendClientOrderID,
+					UserId:        uuidToProto(userID),
 				},
 			},
 		},
